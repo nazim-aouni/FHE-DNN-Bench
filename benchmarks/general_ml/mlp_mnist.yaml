@@ -1,0 +1,74 @@
+id: mlp_mnist
+category: general_ml
+description: Fully connected MNIST classifier (2-3 dense layers).
+dataset: MNIST
+input_shape:
+- 1
+- 28
+- 28
+output_shape:
+- 10
+layers:
+- op: flatten
+- op: dense
+  in: 784
+  out: 128
+- op: batchnorm1d
+- op: act
+- op: dense
+  in: 128
+  out: 128
+- op: batchnorm1d
+- op: act
+- op: dense
+  in: 128
+  out: 10
+architecture:
+  builder: mlp
+activation:
+  kind: square
+  degree: 2
+variants:
+  width:
+  - 128
+  - 512
+  activation:
+  - square
+  - relu_composite
+base_variant:
+  width: 128
+  activation: square
+schemes:
+- ckks
+- tfhe
+bootstrapping: false
+default_profile: P-small
+track: fixed-model
+weights_url: null
+weights_sha256: null
+weights_generator:
+  kind: splitmix64_uniform
+  seed: 20262725
+inputs_generator:
+  kind: splitmix64_uniform
+  seed: 20262775
+  low: -1.0
+  high: 1.0
+  count: 4
+reference_outputs_url: null
+reference_outputs_sha256: null
+accuracy_plaintext: null
+pass_criteria:
+  max_accuracy_drop_pp: 1.0
+  min_precision_bits: 8
+  min_precision_bits_by_scheme:
+    tfhe: 4
+sources:
+- orion:orion/models/mlp.py
+- orion:configs/mlp.yml
+- heir:tests/Examples/common/mnist/mnist.mlir
+- heir:tests/Examples/orion/mlp/mlp.mlir
+- heir:benchmark/inference/models.toml#models.mlp_mnist
+status: ready
+notes: Orion uses 784-128-128-10 with Quad; HEIR's mnist example is 784-512-10 with ReLU (width/activation
+  variants).

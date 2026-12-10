@@ -1,0 +1,132 @@
+compiler: heir
+default:
+  status: unsupported
+  reason: No benchmark spec with this id.
+benchmarks:
+  tiny_mlp:
+    status: supported
+    implementation: benchmarks/smoke/tiny_mlp/model.py
+    upstream_example: tests/Examples/common/matvec_512x784.mlir
+    verified: true
+  dot_product:
+    status: supported
+    implementation: benchmarks/smoke/dot_product/model.py
+    upstream_example: tests/Examples/common/dot_product_8f.mlir
+    verified: true
+  mlp_mnist:
+    status: supported
+    implementation: benchmarks/general_ml/mlp_mnist/model.py
+    reason: Generated from the shared model graph by benchmarks/heir_graph.py.
+    upstream_example: tests/Examples/lattigo/ckks/mnist/
+  lola_mnist:
+    status: supported
+    implementation: benchmarks/cnn/lola_mnist/model.py
+    reason: Generated from the shared model graph by benchmarks/heir_graph.py.
+    upstream_example: tests/Examples/lattigo/ckks/lola/
+  lenet5_mnist:
+    status: supported
+    implementation: benchmarks/cnn/lenet5_mnist/model.py
+    reason: Generated from the shared model graph by benchmarks/heir_graph.py.
+    upstream_example: tests/Examples/common/lenet/lenet.mlir
+  resnet18_cifar10:
+    status: supported
+    implementation: benchmarks/cnn/resnet18_cifar10/model.py
+    reason: Generated from the shared model graph by benchmarks/heir_graph.py.
+    upstream_example: benchmark/inference/models.toml#models.resnet18_cifar10
+  mobilenet_v2_fashion_mnist:
+    status: supported
+    implementation: benchmarks/cnn/mobilenet_v2_fashion_mnist/model.py
+    reason: Generated from the shared model graph by benchmarks/heir_graph.py.
+    upstream_example: benchmark/inference/models.toml#models.mobilenetv2_fashion_mnist
+  vit_tiny_mnist:
+    status: supported
+    implementation: benchmarks/transformer/vit_tiny_mnist/model.py
+    reason: Generated from the shared model graph by benchmarks/heir_graph.py.
+    upstream_example: benchmark/inference/models.toml#models.vit_tiny_mnist
+  swin_tiny_cifar10:
+    status: supported
+    implementation: benchmarks/transformer/swin_tiny_cifar10/model.py
+    reason: Generated from the shared model graph by benchmarks/heir_graph.py.
+    upstream_example: benchmark/inference/models.toml#models.swin_tiny_cifar10
+  resnet20_cifar10:
+    status: supported
+    implementation: benchmarks/cnn/resnet20_cifar10/model.py
+    reason: Generated from the shared model graph by benchmarks/heir_graph.py.
+  conv2d:
+    status: supported
+    implementation: benchmarks/kernels/conv2d/model.py
+    reason: Generated from the shared model graph by benchmarks/heir_graph.py.
+    upstream_example: tests/Examples/lattigo/ckks/conv2d_nchw_padded/
+  matvec_pt_ct:
+    status: supported
+    implementation: benchmarks/kernels/matvec_pt_ct/model.py
+    reason: Generated from the shared model graph by benchmarks/heir_graph.py.
+    upstream_example: tests/Examples/lattigo/ckks/matvec_512x784/
+  matmul_ct_ct:
+    status: supported
+    implementation: benchmarks/kernels/matmul_ct_ct/model.py
+    reason: Generated from the shared model graph by benchmarks/heir_graph.py.
+    upstream_example: tests/Examples/lattigo/ckks/bicyclic_matmul/
+  relu_approx:
+    status: supported
+    implementation: benchmarks/kernels/relu_approx/model.py
+    reason: Generated from the shared model graph by benchmarks/heir_graph.py.
+    upstream_example: tests/Examples/lattigo/ckks/relu_composite/
+  activation_poly:
+    status: supported
+    implementation: benchmarks/kernels/activation_poly/model.py
+    reason: Generated from the shared model graph by benchmarks/heir_graph.py.
+    upstream_example: tests/Examples/lattigo/ckks/sigmoid/
+  bootstrap:
+    status: unsupported
+    reason: Bootstrapping is inserted by the pipeline; a lone bootstrap cannot be requested from linalg
+      input.
+    upstream_example: tests/Examples/lattigo/ckks/bootstrapping/
+  alexnet_cifar10:
+    status: supported
+    implementation: benchmarks/cnn/alexnet_cifar10/model.py
+    reason: Generated from the shared model graph by benchmarks/heir_graph.py.
+  lola_cifar10:
+    status: supported
+    implementation: benchmarks/cnn/lola_cifar10/model.py
+    reason: Generated from the shared model graph by benchmarks/heir_graph.py.
+  mobilenet_v1_tinyimagenet:
+    status: supported
+    implementation: benchmarks/cnn/mobilenet_v1_tinyimagenet/model.py
+    reason: Generated from the shared model graph by benchmarks/heir_graph.py.
+  resnet32_cifar100:
+    status: supported
+    implementation: benchmarks/cnn/resnet32_cifar100/model.py
+    reason: Generated from the shared model graph by benchmarks/heir_graph.py.
+  squeezenet_cifar10:
+    status: supported
+    implementation: benchmarks/cnn/squeezenet_cifar10/model.py
+    reason: Generated from the shared model graph by benchmarks/heir_graph.py.
+  vgg16_cifar10:
+    status: supported
+    implementation: benchmarks/cnn/vgg16_cifar10/model.py
+    reason: Generated from the shared model graph by benchmarks/heir_graph.py.
+  yolov1_resnet34:
+    status: supported
+    implementation: benchmarks/cnn/yolov1_resnet34/model.py
+    reason: Generated from the shared model graph by benchmarks/heir_graph.py.
+  helrm_criteo:
+    status: supported
+    implementation: benchmarks/general_ml/helrm_criteo/model.py
+    reason: Generated from the shared model graph by benchmarks/heir_graph.py.
+  logreg_training:
+    status: supported
+    implementation: benchmarks/general_ml/logreg_training/model.py
+    reason: Generated from the shared model graph by benchmarks/heir_graph.py.
+  rnn_imdb:
+    status: supported
+    implementation: benchmarks/rnn/rnn_imdb/model.py
+    reason: Generated from the shared model graph by benchmarks/heir_graph.py.
+  bert_tiny_encoder:
+    status: supported
+    implementation: benchmarks/transformer/bert_tiny_encoder/model.py
+    reason: Generated from the shared model graph by benchmarks/heir_graph.py.
+  llama_block:
+    status: supported
+    implementation: benchmarks/transformer/llama_block/model.py
+    reason: Generated from the shared model graph by benchmarks/heir_graph.py.

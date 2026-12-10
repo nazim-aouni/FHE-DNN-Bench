@@ -1,0 +1,15 @@
+# Numbers taken from papers or upstream READMEs for targets that could not be
+# reproduced here. Label: "reported, not reproduced". Never merged with
+# measured RunRecords. Every entry must cite its source.
+#
+# Entry format:
+# - compiler: <registry name>
+#   benchmark: <spec id>
+#   metric: latency_s | precision_bits | accuracy_pct | ...
+#   value: <number>
+#   unit: s | bits | %
+#   hardware: <as stated in the source>
+#   threads: <as stated>
+#   source: <paper / table / URL>
+#   label: reported, not reproduced
+entries: []

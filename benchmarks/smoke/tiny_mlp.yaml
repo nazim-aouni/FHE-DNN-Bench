@@ -1,0 +1,35 @@
+id: tiny_mlp
+category: smoke
+description: >-
+  Two-layer MLP 16 -> 8 -> 4 with a square activation. Fixed seeded weights,
+  leveled CKKS (N = 2^13, no bootstrapping). First benchmark every driver must pass.
+dataset: null
+input_shape: [16]
+output_shape: [4]
+layers:
+  - {op: dense, name: fc1, in: 16, out: 8}
+  - {op: square, name: act1}
+  - {op: dense, name: fc2, in: 8, out: 4}
+activation: {kind: square, degree: 2}
+variants: {}
+schemes: [ckks, tfhe]  # model is scheme-independent; TFHE results form a separate track
+bootstrapping: false
+default_profile: P-small
+track: fixed-model
+weights_url: null
+weights_sha256: 83abe00742407ce030bfd8b6e88e3b1fd378d83a73c6dcf451ccc97da89a9f2b
+weights_generator: {kind: splitmix64_uniform, seed: 20261209, scale: fan_in}
+inputs_generator: {kind: splitmix64_uniform, seed: 7, low: -1.0, high: 1.0, count: 4}
+reference_outputs_url: null
+reference_outputs_sha256: a9f31c9069d6eaa61398f7239016e10dc54d72a3a8ac63a2600f79b4d529bd95
+accuracy_plaintext: null
+pass_criteria:
+  min_precision_bits: 10
+  # Quantized TFHE pipelines are limited by their bit width (5 bits by default), not by noise.
+  min_precision_bits_by_scheme: {tfhe: 4}
+sources: [fhe-dnn-bench]
+status: ready
+notes: >-
+  Weights and inputs come from a pure-Python SplitMix64 stream
+  (fhe_dnn_bench.weights) and are bit-identical on every platform. The sha256
+  fields hash array contents (fhe_dnn_bench.weights.content_sha256), not a file.

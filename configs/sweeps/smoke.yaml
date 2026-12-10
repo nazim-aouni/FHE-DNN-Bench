@@ -1,0 +1,11 @@
+# Smoke subset: what CI and upstream-check run.
+name: smoke
+compilers: [orion, heir, ant_ace, fhelipe, concrete_ml, helayers, eva, hecate]
+benchmarks: [tiny_mlp, dot_product]
+params: [auto, "fixed:P-small"]
+backends: native
+threads: [1]
+runs: 5
+warmup: 1
+timeout_s: 1800
+tracks: [fixed-model]

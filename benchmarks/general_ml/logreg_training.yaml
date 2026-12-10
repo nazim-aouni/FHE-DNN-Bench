@@ -1,0 +1,61 @@
+id: logreg_training
+category: general_ml
+description: Encrypted logistic-regression training (gradient descent, polynomial sigmoid).
+dataset: Fhelipe logreg dataset (197 features, 11 batches of 1024)
+input_shape:
+- 1024
+- 197
+output_shape:
+- 197
+- 1
+layers:
+- op: gd_iteration
+  repeat: 32
+architecture:
+  builder: logreg
+activation:
+  kind: poly
+  degree: 3
+  coefficients:
+  - 0.5
+  - -0.0843
+  - 0
+  - 0.0002
+variants:
+  iterations:
+  - 8
+  - 16
+  - 32
+base_variant:
+  iterations: 32
+schemes:
+- ckks
+- tfhe
+bootstrapping: true
+default_profile: P-boot-A
+track: fixed-model
+weights_url: null
+weights_sha256: null
+weights_generator:
+  kind: splitmix64_uniform
+  seed: 20262624
+inputs_generator:
+  kind: splitmix64_uniform
+  seed: 20262674
+  low: -1.0
+  high: 1.0
+  count: 1
+reference_outputs_url: null
+reference_outputs_sha256: null
+accuracy_plaintext: null
+pass_criteria:
+  min_precision_bits: 4
+  min_precision_bits_by_scheme:
+    tfhe: 4
+sources:
+- fhelipe:frontend/fheapps/logreg/logreg.py
+- fhelipe:frontend/fheapps/logreg/shared.py
+status: ready
+notes: 'Fhelipe''s encrypted Nesterov gradient descent on the label-signed design matrix Z (one batch
+  of 1024 x 197 reused at every iteration). Training, not inference: reported separately from inference
+  latency.'

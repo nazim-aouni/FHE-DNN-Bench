@@ -1,0 +1,62 @@
+id: rnn_imdb
+category: rnn
+description: Embedding + Elman RNN + linear head for IMDB sentiment (loop-heavy).
+dataset: IMDB
+input_shape:
+- 200
+- 128
+output_shape:
+- 1
+layers:
+- op: embedding
+- op: rnn_cell
+  repeat: review_len
+- op: dense
+  out: 1
+architecture:
+  builder: rnn
+activation:
+  kind: poly
+  approximation: fhelipe_cubic_tanh
+  degree: 3
+  coefficients:
+  - 0.0
+  - 0.249476365628036
+  - 0.0
+  - -0.00163574303018748
+variants:
+  review_len:
+  - 25
+  - 50
+  - 200
+base_variant:
+  review_len: 200
+schemes:
+- ckks
+- tfhe
+bootstrapping: true
+default_profile: P-boot-A
+track: fixed-model
+weights_url: null
+weights_sha256: null
+weights_generator:
+  kind: splitmix64_uniform
+  seed: 20263432
+inputs_generator:
+  kind: splitmix64_uniform
+  seed: 20263482
+  low: -1.0
+  high: 1.0
+  count: 1
+reference_outputs_url: null
+reference_outputs_sha256: null
+accuracy_plaintext: null
+pass_criteria:
+  min_precision_bits: 7
+  min_precision_bits_by_scheme:
+    tfhe: 4
+sources:
+- fhelipe:frontend/fheapps/rnn/rnn.py
+- fhelipe:frontend/fheapps/rnn/imdb.py
+status: ready
+notes: 'Fhelipe''s fheapps/rnn: 200 tokens, embedding 128 (done by the client), hidden 128, cubic tanh.'

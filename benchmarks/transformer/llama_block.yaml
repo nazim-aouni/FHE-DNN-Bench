@@ -1,0 +1,53 @@
+id: llama_block
+category: transformer
+description: Single LLaMA-style decoder block (RMSNorm, RoPE, attention, SwiGLU).
+dataset: null
+input_shape:
+- 32
+- 256
+output_shape:
+- 32
+- 256
+layers: []
+architecture:
+  builder: llama_block
+activation:
+  kind: silu
+  approximation: chebyshev_interpolant
+  degree: 15
+variants:
+  seq_len:
+  - 32
+  - 128
+base_variant:
+  seq_len: 32
+schemes:
+- ckks
+- tfhe
+bootstrapping: true
+default_profile: P-boot-A
+track: fixed-model
+weights_url: null
+weights_sha256: null
+weights_generator:
+  kind: splitmix64_uniform
+  seed: 20263634
+inputs_generator:
+  kind: splitmix64_uniform
+  seed: 20263684
+  low: -1.0
+  high: 1.0
+  count: 1
+reference_outputs_url: null
+reference_outputs_sha256: null
+accuracy_plaintext: null
+pass_criteria:
+  min_precision_bits: 4
+  min_precision_bits_by_scheme:
+    tfhe: 4
+sources:
+- ant_ace:nn-addon/llama/
+- ant_ace:nn-addon/include/nn/core/opcode_def.inc
+status: ready
+notes: 'One LLaMA-style decoder block scaled down to dim 256, 4 heads, SwiGLU width 688: RMSNorm, causal
+  attention with RoPE, no biases.'

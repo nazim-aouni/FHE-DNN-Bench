@@ -1,0 +1,48 @@
+id: swin_tiny_cifar10
+category: transformer
+description: Swin-Tiny fine-tuned on CIFAR-10 (224x224).
+dataset: CIFAR-10
+input_shape:
+- 3
+- 224
+- 224
+output_shape:
+- 10
+layers: []
+architecture:
+  builder: swin
+activation:
+  kind: gelu
+  approximation: chebyshev_interpolant
+  degree: 15
+variants: {}
+base_variant: {}
+schemes:
+- ckks
+- tfhe
+bootstrapping: true
+default_profile: P-boot-A
+track: fixed-model
+weights_url: null
+weights_sha256: null
+weights_generator:
+  kind: splitmix64_uniform
+  seed: 20263735
+inputs_generator:
+  kind: splitmix64_uniform
+  seed: 20263785
+  low: -1.0
+  high: 1.0
+  count: 1
+reference_outputs_url: null
+reference_outputs_sha256: null
+accuracy_plaintext: null
+pass_criteria:
+  min_precision_bits: 4
+  min_precision_bits_by_scheme:
+    tfhe: 4
+sources:
+- heir:benchmark/inference/models.toml#models.swin_tiny_cifar10
+status: ready
+notes: Swin-T (patch 4, window 7, dim 96, depths 2/2/6/2, heads 3/6/12/24). Windows are a fixed token
+  permutation; the shifted-window mask is an additive constant; relative position bias is omitted.

@@ -1,0 +1,30 @@
+id: dot_product
+category: smoke
+description: >-
+  Fallback smoke test: dot product of an encrypted length-8 vector with a
+  plaintext weight vector. One pt x ct multiplication plus a rotation-sum.
+dataset: null
+input_shape: [8]
+output_shape: [1]
+layers:
+  - {op: dot, name: w, size: 8}
+activation: null
+variants: {}
+schemes: [ckks, tfhe]  # model is scheme-independent; TFHE results form a separate track
+bootstrapping: false
+default_profile: P-small
+track: fixed-model
+weights_url: null
+weights_sha256: 4eb0c12e93d7a889ce34c610c2f9529853dcb7c8a920f1f0cfc353081b3e56ae
+weights_generator: {kind: splitmix64_uniform, seed: 20261210, scale: 1.0}
+inputs_generator: {kind: splitmix64_uniform, seed: 8, low: -1.0, high: 1.0, count: 4}
+reference_outputs_url: null
+reference_outputs_sha256: 0e3c0141d8a64508abf4b6f645ad711baecc156d3ef709b1d9d0042cd5e31568
+accuracy_plaintext: null
+pass_criteria:
+  min_precision_bits: 10
+  # Quantized TFHE pipelines are limited by their bit width (5 bits by default), not by noise.
+  min_precision_bits_by_scheme: {tfhe: 4}
+sources: [fhe-dnn-bench, "heir:tests/Examples/common/dot_product_8f.mlir"]
+status: ready
+notes: Mirrors the shape of HEIR's dot_product_8f example with one plaintext operand.

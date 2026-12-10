@@ -1,0 +1,16 @@
+# Base point of the RNN and the transformers (no variants), every compiler and parameter mode.
+# One of three slices of the full sweep, sized to fit Jubail's walltime per task.
+name: base-seq
+compilers: [orion, heir, ant_ace, fhelipe, concrete_ml, helayers, eva, hecate]
+categories: [rnn, transformer]
+params: [auto, "fixed:P-small", "fixed:P-boot-A", "fixed:P-boot-B"]
+backends: native
+same_backend: [lattigo]
+threads: [1, N]
+runs: 5                   # minimum timed runs (protocol: docs/RUNNING.md, section 5)
+max_runs: 30
+min_time_s: 60            # cheap configurations: more runs, up to 60 s of timed runs
+warmup: 1
+timeout_s: 3600
+tracks: [fixed-model]  # open track: no implementations yet (see DESIGN A2)
+variants: base

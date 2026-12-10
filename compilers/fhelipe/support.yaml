@@ -1,0 +1,125 @@
+compiler: fhelipe
+default:
+  status: unsupported
+  reason: No benchmark spec with this id.
+benchmarks:
+  tiny_mlp:
+    status: supported
+    implementation: benchmarks/smoke/tiny_mlp/app.py
+    upstream_example: frontend/fheapps/base/fc.py
+    verified: true
+  dot_product:
+    status: supported
+    implementation: benchmarks/smoke/dot_product/app.py
+    reason: Expressed as a 1 x 8 matrix-vector product.
+    verified: true
+  lola_mnist:
+    status: supported
+    implementation: benchmarks/cnn/lola_mnist/app.py
+    reason: Generated from the shared model graph by benchmarks/fhelipe_graph.py.
+    upstream_example: frontend/fheapps/lola/lola_mnist.py
+  lola_cifar10:
+    status: supported
+    implementation: benchmarks/cnn/lola_cifar10/app.py
+    reason: Generated from the shared model graph by benchmarks/fhelipe_graph.py.
+    upstream_example: frontend/fheapps/lola/lola_cifar.py
+  resnet20_cifar10:
+    status: supported
+    implementation: benchmarks/cnn/resnet20_cifar10/app.py
+    reason: Generated from the shared model graph by benchmarks/fhelipe_graph.py.
+    upstream_example: frontend/fheapps/resnet/resnet.py
+  squeezenet_cifar10:
+    status: supported
+    implementation: benchmarks/cnn/squeezenet_cifar10/app.py
+    reason: Generated from the shared model graph by benchmarks/fhelipe_graph.py.
+    upstream_example: frontend/fheapps/squeezenet/squeezenet.py
+  rnn_imdb:
+    status: supported
+    implementation: benchmarks/rnn/rnn_imdb/app.py
+    reason: Generated from the shared model graph by benchmarks/fhelipe_graph.py.
+    upstream_example: frontend/fheapps/rnn/rnn.py
+  logreg_training:
+    status: supported
+    implementation: benchmarks/general_ml/logreg_training/app.py
+    reason: Generated from the shared model graph by benchmarks/fhelipe_graph.py.
+    upstream_example: frontend/fheapps/logreg/logreg.py
+  matvec_pt_ct:
+    status: supported
+    implementation: benchmarks/kernels/matvec_pt_ct/app.py
+    reason: Generated from the shared model graph by benchmarks/fhelipe_graph.py.
+    upstream_example: frontend/fheapps/base/fc.py
+  matmul_ct_ct:
+    status: supported
+    implementation: benchmarks/kernels/matmul_ct_ct/app.py
+    reason: Generated from the shared model graph by benchmarks/fhelipe_graph.py.
+    upstream_example: frontend/fheapps/base/matmul.py
+  relu_approx:
+    status: supported
+    implementation: benchmarks/kernels/relu_approx/app.py
+    reason: Generated from the shared model graph by benchmarks/fhelipe_graph.py.
+    upstream_example: frontend/fheapps/base/relu.py
+  alexnet_cifar10:
+    status: supported
+    implementation: benchmarks/cnn/alexnet_cifar10/app.py
+    reason: Generated from the shared model graph by benchmarks/fhelipe_graph.py.
+  lenet5_mnist:
+    status: supported
+    implementation: benchmarks/cnn/lenet5_mnist/app.py
+    reason: Generated from the shared model graph by benchmarks/fhelipe_graph.py.
+  mobilenet_v1_tinyimagenet:
+    status: supported
+    implementation: benchmarks/cnn/mobilenet_v1_tinyimagenet/app.py
+    reason: Generated from the shared model graph by benchmarks/fhelipe_graph.py.
+  mobilenet_v2_fashion_mnist:
+    status: supported
+    implementation: benchmarks/cnn/mobilenet_v2_fashion_mnist/app.py
+    reason: Generated from the shared model graph by benchmarks/fhelipe_graph.py.
+  resnet18_cifar10:
+    status: supported
+    implementation: benchmarks/cnn/resnet18_cifar10/app.py
+    reason: Generated from the shared model graph by benchmarks/fhelipe_graph.py.
+  resnet32_cifar100:
+    status: supported
+    implementation: benchmarks/cnn/resnet32_cifar100/app.py
+    reason: Generated from the shared model graph by benchmarks/fhelipe_graph.py.
+  vgg16_cifar10:
+    status: supported
+    implementation: benchmarks/cnn/vgg16_cifar10/app.py
+    reason: Generated from the shared model graph by benchmarks/fhelipe_graph.py.
+  yolov1_resnet34:
+    status: supported
+    implementation: benchmarks/cnn/yolov1_resnet34/app.py
+    reason: Generated from the shared model graph by benchmarks/fhelipe_graph.py.
+  helrm_criteo:
+    status: supported
+    implementation: benchmarks/general_ml/helrm_criteo/app.py
+    reason: Generated from the shared model graph by benchmarks/fhelipe_graph.py.
+  mlp_mnist:
+    status: supported
+    implementation: benchmarks/general_ml/mlp_mnist/app.py
+    reason: Generated from the shared model graph by benchmarks/fhelipe_graph.py.
+  activation_poly:
+    status: supported
+    implementation: benchmarks/kernels/activation_poly/app.py
+    reason: Generated from the shared model graph by benchmarks/fhelipe_graph.py.
+  bootstrap:
+    status: unsupported
+    reason: Fhelipe places bootstrapping itself; a lone bootstrap cannot be requested.
+  conv2d:
+    status: supported
+    implementation: benchmarks/kernels/conv2d/app.py
+    reason: Generated from the shared model graph by benchmarks/fhelipe_graph.py.
+  bert_tiny_encoder:
+    status: supported
+    implementation: benchmarks/transformer/bert_tiny_encoder/app.py
+    reason: Generated from the shared model graph by benchmarks/fhelipe_graph.py.
+  llama_block:
+    status: supported
+    implementation: benchmarks/transformer/llama_block/app.py
+    reason: Generated from the shared model graph by benchmarks/fhelipe_graph.py.
+  swin_tiny_cifar10:
+    status: unsupported
+    reason: Window partitioning needs reshapes and token permutations of encrypted tensors.
+  vit_tiny_mnist:
+    status: unsupported
+    reason: The patch-to-token step needs a reshape of an encrypted tensor, which tensorfhe does not provide.

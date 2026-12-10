@@ -1,0 +1,49 @@
+id: resnet32_cifar100
+category: cnn
+description: ResNet-32 on CIFAR-100.
+dataset: CIFAR-100
+input_shape:
+- 3
+- 32
+- 32
+output_shape:
+- 100
+layers: []
+architecture:
+  builder: resnet_cifar
+  depth: 32
+  num_classes: 100
+activation:
+  kind: relu
+  approximation: composite_minimax
+variants: {}
+base_variant: {}
+schemes:
+- ckks
+- tfhe
+bootstrapping: true
+default_profile: P-boot-A
+track: fixed-model
+weights_url: null
+weights_sha256: null
+weights_generator:
+  kind: splitmix64_uniform
+  seed: 20262119
+inputs_generator:
+  kind: splitmix64_uniform
+  seed: 20262169
+  low: -1.0
+  high: 1.0
+  count: 2
+reference_outputs_url: null
+reference_outputs_sha256: null
+accuracy_plaintext: null
+pass_criteria:
+  min_precision_bits: 6
+  min_precision_bits_by_scheme:
+    tfhe: 4
+sources:
+- ant_ace:model/resnet32_cifar100_pre.onnx
+- ant_ace:scripts/build_resnet32_cifar100.sh
+status: ready
+notes: null

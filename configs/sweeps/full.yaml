@@ -1,0 +1,15 @@
+# Full sweep: base point + one-factor-at-a-time variants per benchmark spec.
+name: full
+compilers: [orion, heir, ant_ace, fhelipe, concrete_ml, helayers, eva, hecate]
+categories: [smoke, general_ml, cnn, rnn, transformer, kernels]
+params: [auto, "fixed:P-small", "fixed:P-boot-A", "fixed:P-boot-B"]
+backends: native          # "native" = every backend in the compiler's capabilities
+same_backend: [lattigo]   # extra same-library runs for cross-compiler comparison
+threads: [1, N]
+runs: 5                   # minimum timed runs (protocol: docs/RUNNING.md, section 5)
+max_runs: 30
+min_time_s: 60            # cheap configurations: more runs, up to 60 s of timed runs
+warmup: 1
+timeout_s: 3600
+tracks: [fixed-model]  # open track: no implementations yet (see DESIGN A2)
+variants: ofat            # base | ofat (one-factor-at-a-time)

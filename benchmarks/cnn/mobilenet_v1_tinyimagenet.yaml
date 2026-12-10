@@ -1,0 +1,49 @@
+id: mobilenet_v1_tinyimagenet
+category: cnn
+description: MobileNet (depthwise-separable convs, SiLU degree-127 approximation).
+dataset: Tiny-ImageNet
+input_shape:
+- 3
+- 64
+- 64
+output_shape:
+- 200
+layers: []
+architecture:
+  builder: mobilenet_v1
+  num_classes: 200
+  resolution: 64
+activation:
+  kind: silu
+  approximation: chebyshev_interpolant
+  degree: 15
+variants: {}
+base_variant: {}
+schemes:
+- ckks
+- tfhe
+bootstrapping: true
+default_profile: P-boot-A
+track: fixed-model
+weights_url: null
+weights_sha256: null
+weights_generator:
+  kind: splitmix64_uniform
+  seed: 20261715
+inputs_generator:
+  kind: splitmix64_uniform
+  seed: 20261765
+  low: -1.0
+  high: 1.0
+  count: 2
+reference_outputs_url: null
+reference_outputs_sha256: null
+accuracy_plaintext: null
+pass_criteria:
+  min_precision_bits: 6
+  min_precision_bits_by_scheme:
+    tfhe: 4
+sources:
+- orion:orion/models/mobilenet.py
+status: ready
+notes: null

@@ -1,0 +1,120 @@
+{
+  "schema_version": 1,
+  "run_id": "eva__dot_product__auto__seal__t1__bcd518b5ca",
+  "timestamp": "2026-12-09T21:10:42.780097+00:00",
+  "benchmark": "dot_product",
+  "category": "smoke",
+  "variant": {},
+  "track": "fixed-model",
+  "scheme": "ckks",
+  "compiler": "eva",
+  "compiler_commit": "7ea9d34b0380c25c03fe529fe9a755a6477144ce",
+  "backend": "seal",
+  "backend_version": "eva@1.0.1/seal-3.6.4",
+  "params_mode": "auto",
+  "param_profile": null,
+  "params": {
+    "N": 8192,
+    "log_n": 13,
+    "logQP": 170,
+    "log_q": [
+      60,
+      50
+    ],
+    "log_p": [
+      60
+    ],
+    "L": 1,
+    "levels_after_bts": null,
+    "dnum": 2,
+    "scale_bits": 40,
+    "h": null,
+    "sec_bits": 128.0,
+    "sec_method": "he-standard-table: logQP=170, bound=218",
+    "sec_flagged": false,
+    "sec_verdict": "secure"
+  },
+  "hw": {
+    "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+    "cores_physical": 2,
+    "cores_logical": 2,
+    "threads": 1,
+    "cpu_list": "0",
+    "governor": null,
+    "turbo": null,
+    "smt": "notsupported",
+    "mem_total_mib": 8023.734375,
+    "kernel": "6.18.44-fc-v1422",
+    "host": "vm"
+  },
+  "threads": 1,
+  "status": "ok",
+  "error": null,
+  "compile_s": 0.00014496800008600985,
+  "compile_status": "ok",
+  "latency_s": {
+    "median": 0.005661825000004228,
+    "iqr": 0.0003198222500486736,
+    "runs": 5,
+    "q1": 0.005499839499975678,
+    "q3": 0.005819661750024352,
+    "min": 0.005448548250001295,
+    "max": 0.006218629250042795
+  },
+  "samples_per_batch": 1,
+  "amortized_s": 0.005661825000004228,
+  "client": {
+    "keygen_s": 0.033474017999878924,
+    "encrypt_s": 0.003499839749963485,
+    "decrypt_s": 0.0008291675000009491,
+    "ct_in_bytes": null,
+    "ct_out_bytes": null
+  },
+  "rot_keys": 3,
+  "key_mib": 3.0,
+  "peak_ram_mib": 76.9765625,
+  "plaintext_weights_mib": null,
+  "ops": {
+    "rot": 3,
+    "ctct_mul": 0,
+    "ptct_mul": 1,
+    "scalar_mul": 0,
+    "add": 3,
+    "rescale": 0,
+    "relin": 0,
+    "ks": 0,
+    "mod_drop": 0,
+    "bts": 0,
+    "pbs": 0
+  },
+  "ops_static": null,
+  "ops_source": "static:eva-dot",
+  "ops_crosscheck": null,
+  "ops_per_layer": {},
+  "levels_consumed": null,
+  "normalized_cost_s": 0.024899421999748483,
+  "normalized_reference": "lattigo",
+  "normalized_missing_ops": [],
+  "precision_bits": 29.520139082697828,
+  "max_abs_error": 1.298831042717552e-9,
+  "mean_abs_error": 8.184788541365506e-10,
+  "argmax_agreement": null,
+  "acc_delta_pp": null,
+  "n_eval_samples": 4,
+  "passed": true,
+  "extra": {
+    "artifact": {
+      "keygen_s": 0.033474017999878924,
+      "rotations": [
+        1,
+        2,
+        4
+      ],
+      "prime_bits": [
+        60,
+        50,
+        60
+      ]
+    }
+  }
+}

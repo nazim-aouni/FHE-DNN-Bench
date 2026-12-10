@@ -1,0 +1,116 @@
+compiler: ant_ace
+default:
+  status: unsupported
+  reason: No benchmark spec with this id.
+benchmarks:
+  tiny_mlp:
+    status: supported
+    implementation: benchmarks/smoke/tiny_mlp/model.py
+    reason: ONNX Gemm -> Mul -> Gemm.
+    verified: true
+  dot_product:
+    status: partial
+    implementation: benchmarks/smoke/dot_product/model.py
+    reason: Expressed as Gemm with a zero bias (ANT-ACE GEMM takes three operands).
+    verified: true
+  resnet20_cifar10:
+    status: supported
+    implementation: benchmarks/cnn/resnet20_cifar10/model.py
+    reason: Generated from the shared model graph by benchmarks/ace_graph.py.
+    upstream_example: scripts/build_resnet20_cifar10.sh
+  resnet32_cifar100:
+    status: supported
+    implementation: benchmarks/cnn/resnet32_cifar100/model.py
+    reason: Generated from the shared model graph by benchmarks/ace_graph.py.
+    upstream_example: scripts/build_resnet32_cifar100.sh
+  conv2d:
+    status: supported
+    implementation: benchmarks/kernels/conv2d/model.py
+    reason: Generated from the shared model graph by benchmarks/ace_graph.py.
+    upstream_example: fhe-cmplr/rtlib/ant/dataset/conv_*.cxx
+  bootstrap:
+    status: unsupported
+    reason: A lone bootstrapping cannot be requested through an ONNX model.
+    upstream_example: fhe-cmplr/rtlib/ant/dataset/bootstrap_full.cxx
+  llama_block:
+    status: unsupported
+    reason: Its ONNX importer has no rowwise Linear, LayerNorm, softmax or encrypted x encrypted MatMul.
+    upstream_example: nn-addon/llama/
+  logreg_training:
+    status: unsupported
+    reason: Its ONNX importer has no encrypted x encrypted MatMul or Transpose.
+  rnn_imdb:
+    status: unsupported
+    reason: 'No Slice/Split operator: the 200 timesteps would need 0/1 selection matrices of 2.6 GB.'
+  alexnet_cifar10:
+    status: supported
+    implementation: benchmarks/cnn/alexnet_cifar10/model.py
+    reason: Generated from the shared model graph by benchmarks/ace_graph.py.
+  lenet5_mnist:
+    status: supported
+    implementation: benchmarks/cnn/lenet5_mnist/model.py
+    reason: Generated from the shared model graph by benchmarks/ace_graph.py.
+  lola_cifar10:
+    status: supported
+    implementation: benchmarks/cnn/lola_cifar10/model.py
+    reason: Generated from the shared model graph by benchmarks/ace_graph.py.
+  lola_mnist:
+    status: supported
+    implementation: benchmarks/cnn/lola_mnist/model.py
+    reason: Generated from the shared model graph by benchmarks/ace_graph.py.
+  mobilenet_v1_tinyimagenet:
+    status: supported
+    implementation: benchmarks/cnn/mobilenet_v1_tinyimagenet/model.py
+    reason: Generated from the shared model graph by benchmarks/ace_graph.py.
+  mobilenet_v2_fashion_mnist:
+    status: supported
+    implementation: benchmarks/cnn/mobilenet_v2_fashion_mnist/model.py
+    reason: Generated from the shared model graph by benchmarks/ace_graph.py.
+  resnet18_cifar10:
+    status: supported
+    implementation: benchmarks/cnn/resnet18_cifar10/model.py
+    reason: Generated from the shared model graph by benchmarks/ace_graph.py.
+  squeezenet_cifar10:
+    status: supported
+    implementation: benchmarks/cnn/squeezenet_cifar10/model.py
+    reason: Generated from the shared model graph by benchmarks/ace_graph.py.
+  vgg16_cifar10:
+    status: supported
+    implementation: benchmarks/cnn/vgg16_cifar10/model.py
+    reason: Generated from the shared model graph by benchmarks/ace_graph.py.
+  yolov1_resnet34:
+    status: supported
+    implementation: benchmarks/cnn/yolov1_resnet34/model.py
+    reason: Generated from the shared model graph by benchmarks/ace_graph.py.
+  helrm_criteo:
+    status: supported
+    implementation: benchmarks/general_ml/helrm_criteo/model.py
+    reason: Generated from the shared model graph by benchmarks/ace_graph.py.
+  mlp_mnist:
+    status: supported
+    implementation: benchmarks/general_ml/mlp_mnist/model.py
+    reason: Generated from the shared model graph by benchmarks/ace_graph.py.
+  activation_poly:
+    status: supported
+    implementation: benchmarks/kernels/activation_poly/model.py
+    reason: Generated from the shared model graph by benchmarks/ace_graph.py.
+  matmul_ct_ct:
+    status: unsupported
+    reason: Its ONNX importer has no encrypted x encrypted MatMul.
+  matvec_pt_ct:
+    status: supported
+    implementation: benchmarks/kernels/matvec_pt_ct/model.py
+    reason: Generated from the shared model graph by benchmarks/ace_graph.py.
+  relu_approx:
+    status: supported
+    implementation: benchmarks/kernels/relu_approx/model.py
+    reason: Generated from the shared model graph by benchmarks/ace_graph.py.
+  bert_tiny_encoder:
+    status: unsupported
+    reason: Its ONNX importer has no rowwise Linear, LayerNorm, softmax or encrypted x encrypted MatMul.
+  swin_tiny_cifar10:
+    status: unsupported
+    reason: Its ONNX importer has no rowwise Linear, LayerNorm, softmax or encrypted x encrypted MatMul.
+  vit_tiny_mnist:
+    status: unsupported
+    reason: Its ONNX importer has no rowwise Linear, LayerNorm, softmax or encrypted x encrypted MatMul.

@@ -1,0 +1,160 @@
+{
+  "schema_version": 1,
+  "run_id": "helayers__tiny_mlp__auto__seal__t1__eda6d83825",
+  "timestamp": "2026-12-09T21:06:14.893755+00:00",
+  "benchmark": "tiny_mlp",
+  "category": "smoke",
+  "variant": {},
+  "track": "fixed-model",
+  "scheme": "ckks",
+  "compiler": "helayers",
+  "compiler_commit": "6d3f428ef2fe40566248687f9c487f88ab911a2a",
+  "backend": "seal",
+  "backend_version": "pyhelayers@1.5.5.4/SEAL",
+  "params_mode": "auto",
+  "param_profile": null,
+  "params": {
+    "N": 8192,
+    "log_n": 13,
+    "logQP": null,
+    "log_q": null,
+    "log_p": null,
+    "L": 3,
+    "levels_after_bts": null,
+    "dnum": null,
+    "scale_bits": 39,
+    "h": null,
+    "sec_bits": null,
+    "sec_method": "unverified: compiler does not expose the full modulus chain",
+    "sec_flagged": true,
+    "sec_verdict": "unverified",
+    "reported": {
+      "N": 8192,
+      "log_n": 13,
+      "mul_depth": 3,
+      "scale_bits": 39,
+      "security_level_declared": 128,
+      "chain_bits": [
+        49,
+        39,
+        39,
+        39
+      ],
+      "security_note": "HElayers declares 128-bit; the P chain is not exposed",
+      "min_log_q": 166
+    }
+  },
+  "hw": {
+    "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+    "cores_physical": 2,
+    "cores_logical": 2,
+    "threads": 1,
+    "cpu_list": "0",
+    "governor": null,
+    "turbo": null,
+    "smt": "notsupported",
+    "mem_total_mib": 8023.734375,
+    "kernel": "6.18.44-fc-v1422",
+    "host": "vm"
+  },
+  "threads": 1,
+  "status": "ok",
+  "error": null,
+  "compile_s": 0.08125684399988131,
+  "compile_status": "ok",
+  "latency_s": {
+    "median": 0.015483290750069045,
+    "iqr": 0.000282261999984712,
+    "runs": 5,
+    "q1": 0.015325103500060777,
+    "q3": 0.01560736550004549,
+    "min": 0.01485994924996703,
+    "max": 0.015681962249971093
+  },
+  "samples_per_batch": 1,
+  "amortized_s": 0.015483290750069045,
+  "client": {
+    "keygen_s": 0.12585000600006424,
+    "encrypt_s": 0.022917305999953896,
+    "decrypt_s": 0.00044476424994854824,
+    "ct_in_bytes": null,
+    "ct_out_bytes": null
+  },
+  "rot_keys": 5,
+  "key_mib": null,
+  "peak_ram_mib": 135.859375,
+  "plaintext_weights_mib": null,
+  "ops": {
+    "rot": 5,
+    "ctct_mul": 1,
+    "ptct_mul": 5,
+    "scalar_mul": 0,
+    "add": 10,
+    "rescale": 3,
+    "relin": 1,
+    "ks": 0,
+    "mod_drop": 0,
+    "bts": 0,
+    "pbs": 0,
+    "copy": 25
+  },
+  "ops_static": null,
+  "ops_source": "static:helayers-mockup-replay",
+  "ops_crosscheck": null,
+  "ops_per_layer": {},
+  "levels_consumed": null,
+  "normalized_cost_s": 0.05511685949977618,
+  "normalized_reference": "lattigo",
+  "normalized_missing_ops": [
+    "copy"
+  ],
+  "precision_bits": 21.0790232206807,
+  "max_abs_error": 4.514209717143558e-7,
+  "mean_abs_error": 1.1431077884607732e-7,
+  "argmax_agreement": 1.0,
+  "acc_delta_pp": null,
+  "n_eval_samples": 4,
+  "passed": true,
+  "extra": {
+    "artifact": {
+      "reported_params": {
+        "N": 8192,
+        "log_n": 13,
+        "mul_depth": 3,
+        "scale_bits": 39,
+        "security_level_declared": 128,
+        "chain_bits": [
+          49,
+          39,
+          39,
+          39
+        ],
+        "security_note": "HElayers declares 128-bit; the P chain is not exposed",
+        "min_log_q": 166
+      },
+      "q_chain_params": {
+        "log_n": 13,
+        "log_q": [
+          49,
+          39,
+          39,
+          39
+        ],
+        "log_p": [],
+        "log_scale": 39,
+        "secret_hamming_weight": null,
+        "ring_type": "standard",
+        "bootstrapping": null
+      },
+      "keygen_s": 0.12585000600006424,
+      "tile_layout": {
+        "num_dims": "3",
+        "t1": "4",
+        "t2": "1024",
+        "t3": "1"
+      },
+      "model_encrypted": "false",
+      "bootstraps": "0"
+    }
+  }
+}

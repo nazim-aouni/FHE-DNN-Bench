@@ -1,0 +1,65 @@
+[build-system]
+requires = ["setuptools>=69", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "fhe-dnn-bench"
+version = "0.1.0"
+description = "Reproducible benchmark framework for FHE deep-neural-network compilers and hand-written circuits."
+readme = "README.md"
+license = { file = "LICENSE" }
+requires-python = ">=3.10"
+authors = [{ name = "fhe-dnn-bench contributors" }]
+keywords = ["fhe", "ckks", "homomorphic-encryption", "compilers", "benchmark", "deep-learning"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "License :: OSI Approved :: MIT License",
+    "Topic :: Security :: Cryptography",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+dependencies = [
+    "numpy>=1.24",
+    "pydantic>=2.5",
+    "pyyaml>=6.0",
+    "typer>=0.12",
+]
+
+[project.optional-dependencies]
+analysis = ["pandas>=2.0", "pyarrow>=14", "matplotlib>=3.7"]
+dev = ["pytest>=8", "pytest-cov>=5", "ruff>=0.5", "pre-commit>=3.6"]
+
+[project.scripts]
+fhe-dnn-bench-harness = "fhe_dnn_bench.harness:main"
+
+# The importable package lives in utils/ (layout mandated by the build spec).
+[tool.setuptools]
+package-dir = { "fhe_dnn_bench" = "utils" }
+packages = ["fhe_dnn_bench", "fhe_dnn_bench.metrics", "fhe_dnn_bench.models"]
+
+[tool.setuptools.package-data]
+fhe_dnn_bench = ["metrics/METRICS.md"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+extend-exclude = ["compilers/*/src", "compilers/*/benchmarks"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "N", "SIM", "RUF"]
+ignore = [
+    "RUF001", "RUF002", "RUF003",  # math symbols (×, ≈, −) are intentional in docs
+    "RUF012",
+]
+
+[tool.ruff.lint.per-file-ignores]
+"scripts/*.py" = ["B008"]  # typer.Option defaults
+
+[tool.ruff.lint.isort]
+known-first-party = ["fhe_dnn_bench"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra --strict-markers"
+markers = [
+    "docker: requires Docker and built compiler images",
+]

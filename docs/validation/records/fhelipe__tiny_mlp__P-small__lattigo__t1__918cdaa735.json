@@ -1,0 +1,142 @@
+{
+  "schema_version": 1,
+  "run_id": "fhelipe__tiny_mlp__P-small__lattigo__t1__918cdaa735",
+  "timestamp": "2026-12-09T21:30:42.143520+00:00",
+  "benchmark": "tiny_mlp",
+  "category": "smoke",
+  "variant": {},
+  "track": "fixed-model",
+  "scheme": "ckks",
+  "compiler": "fhelipe",
+  "compiler_commit": "891b3086bf6a144deebac79290801253b9cc510c",
+  "backend": "lattigo",
+  "backend_version": "lattigo@aws-cppwrapper-lattigo (pinned submodule)",
+  "params_mode": "fixed",
+  "param_profile": "P-small",
+  "params": {
+    "N": 8192,
+    "log_n": 13,
+    "logQP": null,
+    "log_q": null,
+    "log_p": null,
+    "L": 4,
+    "levels_after_bts": null,
+    "dnum": null,
+    "scale_bits": 30,
+    "h": null,
+    "sec_bits": null,
+    "sec_method": "unverified: compiler does not expose the full modulus chain",
+    "sec_flagged": true,
+    "sec_verdict": "unverified",
+    "reported": {
+      "N": 8192,
+      "log_n": 13,
+      "scale_bits": 30,
+      "mul_depth": 4,
+      "min_log_q": 150
+    }
+  },
+  "hw": {
+    "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+    "cores_physical": 2,
+    "cores_logical": 2,
+    "threads": 1,
+    "cpu_list": "0",
+    "governor": null,
+    "turbo": null,
+    "smt": "notsupported",
+    "mem_total_mib": 8023.734375,
+    "kernel": "6.18.44-fc-v1422",
+    "host": "vm"
+  },
+  "threads": 1,
+  "status": "ok",
+  "error": null,
+  "compile_s": 16.21847410500004,
+  "compile_status": "ok",
+  "latency_s": {
+    "median": 6.240840286999969,
+    "iqr": 0.06704221374991448,
+    "runs": 5,
+    "q1": 6.230861413249954,
+    "q3": 6.297903626999869,
+    "min": 6.198354292499971,
+    "max": 6.3169539474999965
+  },
+  "samples_per_batch": 1,
+  "amortized_s": 6.240840286999969,
+  "client": {
+    "keygen_s": null,
+    "encrypt_s": 0.04884139249998043,
+    "decrypt_s": 0.060626532500123176,
+    "ct_in_bytes": null,
+    "ct_out_bytes": null
+  },
+  "rot_keys": null,
+  "key_mib": null,
+  "peak_ram_mib": 1009.97265625,
+  "plaintext_weights_mib": null,
+  "ops": {
+    "rot": 12,
+    "ctct_mul": 1,
+    "ptct_mul": 4,
+    "scalar_mul": 0,
+    "add": 14,
+    "rescale": 5,
+    "relin": 1,
+    "ks": 0,
+    "mod_drop": 0,
+    "bts": 1,
+    "pbs": 0
+  },
+  "ops_static": null,
+  "ops_source": "static:fhelipe-rt.df",
+  "ops_crosscheck": null,
+  "ops_per_layer": {},
+  "levels_consumed": null,
+  "normalized_cost_s": 0.11360053399880599,
+  "normalized_reference": "lattigo",
+  "normalized_missing_ops": [
+    "bts"
+  ],
+  "precision_bits": 14.361702538410276,
+  "max_abs_error": 0.00004750034315947893,
+  "mean_abs_error": 0.000019585859271564407,
+  "argmax_agreement": 1.0,
+  "acc_delta_pp": null,
+  "n_eval_samples": 4,
+  "passed": true,
+  "extra": {
+    "artifact": {
+      "reported_params": {
+        "N": 8192,
+        "log_n": 13,
+        "scale_bits": 30,
+        "mul_depth": 4,
+        "min_log_q": 150
+      },
+      "param_flags": [
+        "--log_chunk_size",
+        "12",
+        "--log_scale",
+        "30",
+        "--usable_levels",
+        "4",
+        "--bootstrapping_precision",
+        "19"
+      ],
+      "tdf_s": 15.701805094000065,
+      "backend_compile_s": 0.5166690109999763,
+      "app": "/home/claude/fhe-dnn-bench/compilers/fhelipe/benchmarks/smoke/tiny_mlp/app.py",
+      "root": "/home/claude/fhe-dnn-bench/results/work/fhelipe/tiny_mlp/P-small-lattigo/root",
+      "datasets_ready": true,
+      "eval_timing": "process wall time of backend/release/run (includes loading keys)",
+      "datasets": [
+        "/home/claude/fhe-dnn-bench/results/work/fhelipe/tiny_mlp/P-small-lattigo/root/ds/0",
+        "/home/claude/fhe-dnn-bench/results/work/fhelipe/tiny_mlp/P-small-lattigo/root/ds/1",
+        "/home/claude/fhe-dnn-bench/results/work/fhelipe/tiny_mlp/P-small-lattigo/root/ds/2",
+        "/home/claude/fhe-dnn-bench/results/work/fhelipe/tiny_mlp/P-small-lattigo/root/ds/3"
+      ]
+    }
+  }
+}

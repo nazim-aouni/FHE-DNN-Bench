@@ -1,0 +1,15 @@
+cff-version: 1.2.0
+message: "If you use fhe-dnn-bench, please cite it as below."
+title: "fhe-dnn-bench: a reproducible benchmark framework for FHE deep-neural-network compilers"
+type: software
+version: 0.1.0
+date-released: 2026-12-09
+license: MIT
+authors:
+  - name: "fhe-dnn-bench contributors"
+keywords:
+  - fully homomorphic encryption
+  - CKKS
+  - compilers
+  - benchmarking
+  - privacy-preserving machine learning

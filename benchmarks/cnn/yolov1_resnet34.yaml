@@ -1,0 +1,47 @@
+id: yolov1_resnet34
+category: cnn
+description: YOLOv1 detector with a ResNet-34 backbone (optional, large).
+dataset: PASCAL VOC
+input_shape:
+- 3
+- 448
+- 448
+output_shape:
+- 1470
+layers: []
+architecture:
+  builder: yolov1
+activation:
+  kind: silu
+  approximation: chebyshev_interpolant
+  degree: 15
+variants: {}
+base_variant: {}
+schemes:
+- ckks
+- tfhe
+bootstrapping: true
+default_profile: P-boot-A
+track: fixed-model
+weights_url: null
+weights_sha256: null
+weights_generator:
+  kind: splitmix64_uniform
+  seed: 20262422
+inputs_generator:
+  kind: splitmix64_uniform
+  seed: 20262472
+  low: -1.0
+  high: 1.0
+  count: 1
+reference_outputs_url: null
+reference_outputs_sha256: null
+accuracy_plaintext: null
+pass_criteria:
+  min_precision_bits: 7
+  min_precision_bits_by_scheme:
+    tfhe: 4
+sources:
+- orion:orion/models/yolo.py
+status: ready
+notes: Detection workload; outside the classification ladder.

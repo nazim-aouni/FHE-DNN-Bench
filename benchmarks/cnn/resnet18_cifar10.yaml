@@ -1,0 +1,58 @@
+id: resnet18_cifar10
+category: cnn
+description: ResNet-18 (ImageNet-style blocks) on CIFAR-10; size scaling.
+dataset: CIFAR-10
+input_shape:
+- 3
+- 32
+- 32
+output_shape:
+- 10
+layers: []
+architecture:
+  builder: resnet_imagenet
+  blocks:
+  - 2
+  - 2
+  - 2
+  - 2
+  num_classes: 10
+activation:
+  kind: relu
+  approximation: composite_minimax
+variants:
+  resolution:
+  - 32
+  - 64
+  - 224
+base_variant:
+  resolution: 32
+schemes:
+- ckks
+- tfhe
+bootstrapping: true
+default_profile: P-boot-A
+track: fixed-model
+weights_url: null
+weights_sha256: null
+weights_generator:
+  kind: splitmix64_uniform
+  seed: 20261917
+inputs_generator:
+  kind: splitmix64_uniform
+  seed: 20261967
+  low: -1.0
+  high: 1.0
+  count: 2
+reference_outputs_url: null
+reference_outputs_sha256: null
+accuracy_plaintext: null
+pass_criteria:
+  min_precision_bits: 6
+  min_precision_bits_by_scheme:
+    tfhe: 4
+sources:
+- orion:orion/models/resnet.py#ResNet18
+- heir:benchmark/inference/models.toml#models.resnet18_cifar10
+status: ready
+notes: null

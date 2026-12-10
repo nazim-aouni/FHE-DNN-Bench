@@ -1,0 +1,98 @@
+id: resnet20_cifar10
+category: cnn
+description: ResNet-20 on CIFAR-10, the de facto standard FHE CNN benchmark.
+dataset: CIFAR-10
+input_shape:
+- 3
+- 32
+- 32
+output_shape:
+- 10
+layers:
+- op: conv2d
+  out_channels: 16
+  kernel: 3
+- op: resnet_stage
+  blocks: (depth-2)/6
+  channels: 16
+- op: resnet_stage
+  blocks: (depth-2)/6
+  channels: 32
+  stride: 2
+- op: resnet_stage
+  blocks: (depth-2)/6
+  channels: 64
+  stride: 2
+- op: global_avgpool
+- op: dense
+  in: 64
+  out: 10
+architecture:
+  builder: resnet_cifar
+  num_classes: 10
+activation:
+  kind: relu
+  approximation: composite_minimax
+  degree:
+  - 15
+  - 15
+  - 27
+variants:
+  depth:
+  - 20
+  - 32
+  - 44
+  - 56
+  - 110
+  width:
+  - 0.5
+  - 1
+  - 2
+  activation:
+  - composite_minimax
+  - poly_trained_low_degree
+  - square
+base_variant:
+  depth: 20
+  width: 1
+  activation: composite_minimax
+schemes:
+- ckks
+- tfhe
+bootstrapping: true
+default_profile: P-boot-A
+track: fixed-model
+weights_url: null
+weights_sha256: null
+weights_generator:
+  kind: splitmix64_uniform
+  seed: 20262018
+inputs_generator:
+  kind: splitmix64_uniform
+  seed: 20262068
+  low: -1.0
+  high: 1.0
+  count: 2
+reference_outputs_url: null
+reference_outputs_sha256: null
+accuracy_plaintext: null
+pass_criteria:
+  max_accuracy_drop_pp: 1.0
+  min_precision_bits: 6
+  min_precision_bits_by_scheme:
+    tfhe: 4
+sources:
+- orion:orion/models/resnet.py
+- orion:examples/run_resnet.py
+- orion:configs/resnet.yml
+- ant_ace:model/resnet20_cifar10_pre.onnx
+- ant_ace:model/resnet32_cifar10_pre.onnx
+- ant_ace:model/resnet44_cifar10_pre.onnx
+- ant_ace:model/resnet56_cifar10_pre.onnx
+- ant_ace:model/resnet110_cifar10_train.onnx
+- ant_ace:scripts/build_resnet20_cifar10.sh
+- fhelipe:frontend/fheapps/resnet/
+- fhelipe:frontend/fheapps/nn_resnet/
+status: ready
+notes: Orion's ReLU default is composite with degrees [15, 15, 27]; ANT-ACE sets per-layer ReLU value
+  ranges in its build scripts.

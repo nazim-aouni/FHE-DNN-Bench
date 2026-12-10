@@ -1,0 +1,14 @@
+name: P-small
+description: Leveled CKKS for T0-T1 benchmarks (no bootstrapping).
+use: smoke, general_ml, small CNNs (LoLa / CryptoNets)
+source: >-
+  Chosen for this framework: logQP = 218 is the HE Standard (2018) 128-bit
+  bound for N = 2^13 with a uniform ternary secret.
+params:
+  log_n: 13
+  log_q: [50, 30, 30, 30, 30]
+  log_p: [48]
+  log_scale: 30
+  secret_hamming_weight: null
+  ring_type: standard
+  bootstrapping: null

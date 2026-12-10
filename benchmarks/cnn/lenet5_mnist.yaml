@@ -1,0 +1,70 @@
+id: lenet5_mnist
+category: cnn
+description: LeNet-5-style CNN (two strided convs, two dense layers).
+dataset: MNIST
+input_shape:
+- 1
+- 28
+- 28
+output_shape:
+- 10
+layers:
+- op: conv2d
+  out_channels: 32
+  kernel: 5
+  stride: 2
+  padding: 2
+- op: act
+- op: conv2d
+  out_channels: 64
+  kernel: 5
+  stride: 2
+  padding: 2
+- op: act
+- op: dense
+  in: 3136
+  out: 512
+- op: act
+- op: dense
+  in: 512
+  out: 10
+architecture:
+  builder: lenet5
+activation:
+  kind: square
+  degree: 2
+variants:
+  activation:
+  - square
+  - relu_composite
+base_variant:
+  activation: square
+schemes:
+- ckks
+- tfhe
+bootstrapping: true
+default_profile: P-boot-A
+track: fixed-model
+weights_url: null
+weights_sha256: null
+weights_generator:
+  kind: splitmix64_uniform
+  seed: 20261412
+inputs_generator:
+  kind: splitmix64_uniform
+  seed: 20261462
+  low: -1.0
+  high: 1.0
+  count: 4
+reference_outputs_url: null
+reference_outputs_sha256: null
+accuracy_plaintext: null
+pass_criteria:
+  min_precision_bits: 8
+  min_precision_bits_by_scheme:
+    tfhe: 4
+sources:
+- orion:orion/models/lenet.py
+- heir:tests/Examples/common/lenet/lenet.mlir
+status: ready
+notes: Bootstrapping may be avoidable at P-small depth; compilers decide in auto mode.

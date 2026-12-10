@@ -1,0 +1,63 @@
+id: lola_cifar10
+category: cnn
+description: LoLa-style CNN for CIFAR-10.
+dataset: CIFAR-10
+input_shape:
+- 3
+- 32
+- 32
+output_shape:
+- 10
+layers:
+- op: conv2d
+  out_channels: 83
+  kernel: 8
+  stride: 2
+  padding: 1
+- op: act
+- op: conv2d
+  out_channels: 112
+  kernel: 10
+  stride: 2
+  padding: 4
+- op: act
+- op: dense
+  in: 5488
+  out: 10
+architecture:
+  builder: lola_cifar10
+activation:
+  kind: square
+  degree: 2
+variants: {}
+base_variant: {}
+schemes:
+- ckks
+- tfhe
+bootstrapping: false
+default_profile: P-small
+track: fixed-model
+weights_url: null
+weights_sha256: null
+weights_generator:
+  kind: splitmix64_uniform
+  seed: 20261513
+inputs_generator:
+  kind: splitmix64_uniform
+  seed: 20261563
+  low: -1.0
+  high: 1.0
+  count: 4
+reference_outputs_url: null
+reference_outputs_sha256: null
+accuracy_plaintext: null
+pass_criteria:
+  min_precision_bits: 8
+  min_precision_bits_by_scheme:
+    tfhe: 4
+sources:
+- fhelipe:frontend/fheapps/lola/lola_cifar.py
+- fhelipe:frontend/fheapps/lola/base_cifar.py
+status: ready
+notes: Architecture of Fhelipe's fheapps/lola/base_cifar.py (conv 8x8/2 with 83 channels, conv 10x10/2
+  with 112 channels, square activations).

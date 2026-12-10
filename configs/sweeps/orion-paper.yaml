@@ -1,0 +1,36 @@
+# Orion on its own paper's networks (Ebel et al., ASPLOS 2025, Table 2) plus the smoke
+# benchmarks, at the base point of each spec. YOLOv1, ResNet-34/50 (ImageNet) and the
+# transformers are left out for now.
+#
+# Order matters: `Slurm scripts/orion_paper.sbatch` runs one job per array task in this
+# order, so the longest jobs are listed first and start first.
+name: orion-paper
+compilers: [orion]
+benchmarks:
+  - {id: resnet18_cifar10, variant: {resolution: 64}}  # ResNet-18 on Tiny ImageNet (64x64)
+  - mobilenet_v1_tinyimagenet
+  - resnet20_cifar10
+  - vgg16_cifar10
+  - alexnet_cifar10
+  - lenet5_mnist
+  - mlp_mnist
+  - lola_mnist
+  - tiny_mlp
+  - dot_product
+# Orion takes fixed parameters only (no "auto"). The bootstrapping profiles come first
+# so the long jobs start first; P-small has no bootstrapping, so the deep networks fail
+# at compile time within minutes (recorded as a result).
+params: ["fixed:P-boot-A", "fixed:P-boot-B", "fixed:P-small"]
+backends: [lattigo]        # Orion's only working backend
+# One thread: Orion's Go backend has no parallel code, so N-thread runs would repeat
+# the 1-thread ones (the Orion paper also reports single-threaded times).
+threads: [1]
+tracks: [fixed-model]
+variants: base
+# Evaluation protocol (docs/RUNNING.md, section 5): at least 5 timed runs, more until
+# 60 s of timed runs, at most 30; one warm-up. No time limit per configuration.
+runs: 5
+max_runs: 30
+min_time_s: 60
+warmup: 1
+timeout_s: null

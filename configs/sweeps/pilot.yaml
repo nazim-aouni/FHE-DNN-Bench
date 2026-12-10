@@ -1,0 +1,14 @@
+# Pilot (step 11): smoke + ResNet-20 on all compilers, 1 thread, both params modes.
+name: pilot
+compilers: [orion, heir, ant_ace, fhelipe, concrete_ml, helayers, eva, hecate]
+benchmarks: [tiny_mlp, resnet20_cifar10]
+params: [auto, "fixed:P-small", "fixed:P-boot-A"]
+backends: native
+threads: [1]
+runs: 5                   # minimum timed runs (protocol: docs/RUNNING.md, section 5)
+max_runs: 30
+min_time_s: 60            # cheap configurations: more runs, up to 60 s of timed runs
+warmup: 1
+timeout_s: 3600
+tracks: [fixed-model]
+variants: base

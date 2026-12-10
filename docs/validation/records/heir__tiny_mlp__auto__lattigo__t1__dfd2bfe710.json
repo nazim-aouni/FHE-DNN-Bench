@@ -1,0 +1,120 @@
+{
+  "schema_version": 1,
+  "run_id": "heir__tiny_mlp__auto__lattigo__t1__dfd2bfe710",
+  "timestamp": "2026-12-09T21:35:51.962356+00:00",
+  "benchmark": "tiny_mlp",
+  "category": "smoke",
+  "variant": {},
+  "track": "fixed-model",
+  "scheme": "ckks",
+  "compiler": "heir",
+  "compiler_commit": "c67a211b1cc4c5102704e094b5fcffd71f7707c8",
+  "backend": "lattigo",
+  "backend_version": "lattigo@v6.2.0",
+  "params_mode": "auto",
+  "param_profile": null,
+  "params": {
+    "N": 16384,
+    "log_n": 14,
+    "logQP": 359,
+    "log_q": [
+      55,
+      45,
+      46,
+      45,
+      46
+    ],
+    "log_p": [
+      61,
+      61
+    ],
+    "L": 4,
+    "levels_after_bts": null,
+    "dnum": 3,
+    "scale_bits": 45,
+    "h": null,
+    "sec_bits": 128.0,
+    "sec_method": "he-standard-table: logQP=359, bound=438",
+    "sec_flagged": false,
+    "sec_verdict": "secure"
+  },
+  "hw": {
+    "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+    "cores_physical": 2,
+    "cores_logical": 2,
+    "threads": 1,
+    "cpu_list": "0",
+    "governor": null,
+    "turbo": null,
+    "smt": "notsupported",
+    "mem_total_mib": 8023.734375,
+    "kernel": "6.18.44-fc-v1422",
+    "host": "vm"
+  },
+  "threads": 1,
+  "status": "ok",
+  "error": null,
+  "compile_s": 11.506770805000542,
+  "compile_status": "ok",
+  "latency_s": {
+    "median": 0.094921017,
+    "iqr": 0.004949217000000006,
+    "runs": 5,
+    "q1": 0.094236814,
+    "q3": 0.09918603100000001,
+    "min": 0.091317436,
+    "max": 0.10175233400000001
+  },
+  "samples_per_batch": 1,
+  "amortized_s": 0.094921017,
+  "client": {
+    "keygen_s": 0.170057025,
+    "encrypt_s": 0.0106588,
+    "decrypt_s": 0.0004055145,
+    "ct_in_bytes": null,
+    "ct_out_bytes": null
+  },
+  "rot_keys": 5,
+  "key_mib": 31.5,
+  "peak_ram_mib": 145.48046875,
+  "plaintext_weights_mib": null,
+  "ops": {
+    "rot": 2,
+    "ctct_mul": 1,
+    "ptct_mul": 1,
+    "scalar_mul": 0,
+    "add": 4,
+    "rescale": 4,
+    "relin": 1,
+    "ks": 0,
+    "mod_drop": 0,
+    "bts": 0,
+    "pbs": 0
+  },
+  "ops_static": null,
+  "ops_source": "static:heir-lattigo-mlir",
+  "ops_crosscheck": null,
+  "ops_per_layer": {},
+  "levels_consumed": null,
+  "normalized_cost_s": 0.02943320249971748,
+  "normalized_reference": "lattigo",
+  "normalized_missing_ops": [],
+  "precision_bits": 23.86140412874244,
+  "max_abs_error": 6.561477117195125e-8,
+  "mean_abs_error": 2.9030068513999363e-8,
+  "argmax_agreement": 1.0,
+  "acc_delta_pp": null,
+  "n_eval_samples": 4,
+  "passed": true,
+  "extra": {
+    "artifact": {
+      "heir_opt_s": 2.429470209000101,
+      "heir_translate_s": 0.6923468690001755,
+      "go_build_s": 8.384953727000266,
+      "pipeline_options": [
+        "min-slot-count=16"
+      ],
+      "rotation_keys_source": "static count of lattigo.rlwe.gen_galois_key"
+    }
+  }
+}

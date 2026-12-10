@@ -1,0 +1,53 @@
+id: matvec_pt_ct
+category: kernels
+description: Plaintext matrix x encrypted vector.
+dataset: null
+input_shape:
+- 784
+output_shape:
+- 512
+layers:
+- op: dense
+  in: 784
+  out: 512
+  bias: false
+architecture:
+  builder: matvec_kernel
+activation: null
+variants:
+  shape:
+  - 512x784
+  - 512x512
+  - 8x4
+base_variant:
+  shape: 512x784
+schemes:
+- ckks
+- tfhe
+bootstrapping: false
+default_profile: P-small
+track: fixed-model
+weights_url: null
+weights_sha256: null
+weights_generator:
+  kind: splitmix64_uniform
+  seed: 20263230
+inputs_generator:
+  kind: splitmix64_uniform
+  seed: 20263280
+  low: -1.0
+  high: 1.0
+  count: 4
+reference_outputs_url: null
+reference_outputs_sha256: null
+accuracy_plaintext: null
+pass_criteria:
+  min_precision_bits: 8
+  min_precision_bits_by_scheme:
+    tfhe: 4
+sources:
+- heir:tests/Examples/common/matvec_512x784.mlir
+- heir:tests/Examples/lattigo/ckks/matvec_512x784/
+- fhelipe:frontend/fheapps/base/fc.py
+status: ready
+notes: null

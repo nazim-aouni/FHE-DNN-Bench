@@ -1,0 +1,18 @@
+name: P-boot-A
+description: Bootstrappable CKKS for T2-T3 benchmarks (ResNet family).
+use: cnn (bootstrapped), depth and width sweeps
+source: >-
+  Residual chain taken from Orion configs/resnet.yml at the pinned commit
+  6dd80795a2900de2d46509a66de542c6b8b269b8; bootstrapping uses the backend's
+  default circuit. Security of the full chain (incl. bootstrapping primes) is
+  verified per run with the lattice-estimator.
+params:
+  log_n: 16
+  log_q: [55, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40]
+  log_p: [61, 61, 61]
+  log_scale: 40
+  secret_hamming_weight: 16384
+  ring_type: standard
+  bootstrapping:
+    log_p: [61, 61, 61, 61, 61, 61, 61, 61]
+    library_default: true

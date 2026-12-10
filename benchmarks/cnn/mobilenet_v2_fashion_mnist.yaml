@@ -1,0 +1,54 @@
+id: mobilenet_v2_fashion_mnist
+category: cnn
+description: MobileNet-V2 on Fashion-MNIST.
+dataset: Fashion-MNIST
+input_shape:
+- 3
+- 224
+- 224
+output_shape:
+- 10
+layers: []
+architecture:
+  builder: mobilenet_v2
+  num_classes: 10
+  in_channels: 3
+activation:
+  kind: relu
+  approximation: composite_sign
+variants:
+  resolution:
+  - 32
+  - 224
+base_variant:
+  resolution: 224
+schemes:
+- ckks
+- tfhe
+bootstrapping: true
+default_profile: P-boot-A
+track: fixed-model
+weights_url: null
+weights_sha256: null
+weights_generator:
+  kind: splitmix64_uniform
+  seed: 20261816
+inputs_generator:
+  kind: splitmix64_uniform
+  seed: 20261866
+  low: -1.0
+  high: 1.0
+  count: 1
+reference_outputs_url: null
+reference_outputs_sha256: null
+accuracy_plaintext: null
+pass_criteria:
+  min_precision_bits: 6
+  min_precision_bits_by_scheme:
+    tfhe: 4
+sources:
+- heir:benchmark/inference/models.toml#models.mobilenetv2_fashion_mnist
+status: ready
+notes: Torchvision-style MobileNetV2 (width 1.0, expansion 6) at the HF model's 224x224x3 input; ReLU6
+  is approximated as ReLU on the fixed-model track. The 32x32 variant keeps the network but shrinks the
+  input.

@@ -1,0 +1,84 @@
+// Benchmark runner for HEIR-generated Lattigo code. The driver fills in
+// {{FUNC}} (the Go name of the compiled MLIR function) and builds this file
+// together with the emitted package.
+package main
+
+import (
+	"encoding/json"
+	"flag"
+	"fmt"
+	"os"
+	"time"
+)
+
+type report struct {
+	Outputs  [][]float64 `json:"outputs"`
+	KeygenS  float64     `json:"keygen_s"`
+	EncryptS float64     `json:"encrypt_s"`
+	EvalS    float64     `json:"eval_s"`
+	DecryptS float64     `json:"decrypt_s"`
+}
+
+func toFloat64(v any) []float64 {
+	switch x := v.(type) {
+	case float32:
+		return []float64{float64(x)}
+	case float64:
+		return []float64{x}
+	case []float32:
+		out := make([]float64, len(x))
+		for i, f := range x {
+			out[i] = float64(f)
+		}
+		return out
+	case []float64:
+		return x
+	default:
+		panic(fmt.Sprintf("unsupported result type %T", v))
+	}
+}
+
+func main() {
+	inPath := flag.String("inputs", "inputs.json", "JSON array of flattened float32 inputs")
+	outPath := flag.String("out", "outputs.json", "where to write the report")
+	flag.Parse()
+
+	raw, err := os.ReadFile(*inPath)
+	if err != nil {
+		panic(err)
+	}
+	var inputs [][]float32
+	if err := json.Unmarshal(raw, &inputs); err != nil {
+		panic(err)
+	}
+
+	start := time.Now()
+	evaluator, params, ecd, enc, dec := {{FUNC}}__configure()
+	rep := report{KeygenS: time.Since(start).Seconds()}
+
+	for _, x := range inputs {
+		t0 := time.Now()
+		ct := {{FUNC}}__encrypt__arg0(evaluator, params, ecd, enc, x)
+		t1 := time.Now()
+		res := {{FUNC}}(evaluator, params, ecd, ct)
+		t2 := time.Now()
+		y := {{FUNC}}__decrypt__result0(evaluator, params, ecd, dec, res)
+		t3 := time.Now()
+		rep.EncryptS += t1.Sub(t0).Seconds()
+		rep.EvalS += t2.Sub(t1).Seconds()
+		rep.DecryptS += t3.Sub(t2).Seconds()
+		rep.Outputs = append(rep.Outputs, toFloat64(y))
+	}
+	n := float64(len(inputs))
+	rep.EncryptS /= n
+	rep.EvalS /= n
+	rep.DecryptS /= n
+
+	data, err := json.Marshal(rep)
+	if err != nil {
+		panic(err)
+	}
+	if err := os.WriteFile(*outPath, data, 0o644); err != nil {
+		panic(err)
+	}
+}

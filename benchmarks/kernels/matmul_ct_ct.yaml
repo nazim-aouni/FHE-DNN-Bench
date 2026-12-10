@@ -1,0 +1,51 @@
+id: matmul_ct_ct
+category: kernels
+description: Encrypted x encrypted matrix product (attention building block).
+dataset: null
+input_shape:
+- 32
+- 16
+output_shape:
+- 16
+- 16
+layers: []
+architecture:
+  builder: matmul_kernel
+activation: null
+variants:
+  size:
+  - 16
+  - 32
+  - 64
+base_variant:
+  size: 16
+schemes:
+- ckks
+- tfhe
+bootstrapping: false
+default_profile: P-small
+track: fixed-model
+weights_url: null
+weights_sha256: null
+weights_generator:
+  kind: splitmix64_uniform
+  seed: 20263129
+inputs_generator:
+  kind: splitmix64_uniform
+  seed: 20263179
+  low: -1.0
+  high: 1.0
+  count: 2
+reference_outputs_url: null
+reference_outputs_sha256: null
+accuracy_plaintext: null
+pass_criteria:
+  min_precision_bits: 8
+  min_precision_bits_by_scheme:
+    tfhe: 4
+sources:
+- heir:tests/Examples/common/bicyclic_matmul.mlir
+- heir:tests/Examples/common/batch_matmul.mlir
+- fhelipe:frontend/fheapps/base/matmul.py
+status: ready
+notes: Both operands are encrypted; they arrive stacked as one (2n, n) input.

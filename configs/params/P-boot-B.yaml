@@ -1,0 +1,16 @@
+name: P-boot-B
+description: Sensitivity variant of P-boot-A with fewer levels after bootstrapping and a larger dnum.
+use: parameter-sensitivity study only
+source: >-
+  Derived from P-boot-A: two fewer residual levels (8 instead of 10) and two P
+  primes instead of three (dnum 5 instead of 4).
+params:
+  log_n: 16
+  log_q: [55, 40, 40, 40, 40, 40, 40, 40, 40]
+  log_p: [61, 61]
+  log_scale: 40
+  secret_hamming_weight: 16384
+  ring_type: standard
+  bootstrapping:
+    log_p: [61, 61, 61, 61, 61, 61, 61, 61]
+    library_default: true

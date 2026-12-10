@@ -1,0 +1,257 @@
+# Target list. Every repo_url below was checked with `git ls-remote` on 2026-12-09;
+# `commit` is the upstream HEAD at that date and is the pinned submodule revision.
+# Iteration 1 covers four CKKS compilers; the rest are listed under `deferred`.
+
+compilers:
+  - name: orion
+    display_name: Orion
+    type: nn-compiler
+    repo_url: https://github.com/baahl-nyu/orion
+    commit: 6dd80795a2900de2d46509a66de542c6b8b269b8
+    commit_date: "2026-11-24"
+    paper: "Ebel et al., Orion: A Fully Homomorphic Encryption Framework for Deep Learning (NYU)"
+    schemes: [ckks]
+    backends: [lattigo, openfhe, heaan, cheddar]
+    frontend: PyTorch (orion.nn modules)
+    supports_fixed_params: true
+    supports_auto_params: false
+    gpu: true
+    license: MIT
+    status: active
+    status_reason: >-
+      tiny_mlp and dot_product verified end to end on 2026-12-09 (local build,
+      Python 3.12, Go 1.24; golang.org/x modules substituted from their GitHub
+      mirrors). The Docker image build has not been run yet.
+    notes: >-
+      Parameters always come from a YAML config (no automatic selection), so
+      `auto` mode is reported as unsupported. Cheddar backend is GPU-only.
+
+  - name: heir
+    display_name: HEIR (Google)
+    type: general-compiler
+    repo_url: https://github.com/google/heir
+    commit: c67a211b1cc4c5102704e094b5fcffd71f7707c8
+    commit_date: "2026-12-08"
+    paper: "HEIR: Homomorphic Encryption Intermediate Representation (Google, MLIR-based)"
+    schemes: [ckks, bgv, bfv, cggi]
+    backends: [lattigo, openfhe, cheddar]
+    frontend: MLIR linalg/tensor (torch -> stablehlo/linalg), Python bindings (heir_py)
+    supports_fixed_params: true
+    supports_auto_params: true
+    gpu: true
+    license: Apache-2.0
+    status: active
+    status_reason: >-
+      tiny_mlp and dot_product verified end to end in auto and fixed modes on
+      2026-12-09 using the heir_py 2026.12.1 wheel's heir-opt/heir-translate
+      (released one day after the pinned commit), not a Bazel build of the pin.
+      The Docker image build has not been run yet.
+    notes: >-
+      Not to be confused with HEIR by Bian et al. (NDSS'24). Fixed parameters
+      are passed through --mlir-to-ckks=parameter-file=<yaml> with explicit primes.
+
+  - name: ant_ace
+    display_name: ANT-ACE
+    type: nn-compiler
+    repo_url: https://github.com/ant-research/ace-compiler
+    commit: 929e9b621f11bebbaa9ec1e215f4a52e3d07109b
+    commit_date: "2026-06-28"
+    paper: "ANT-ACE: An FHE Compiler Framework for Automating Neural Network Inference (CGO'25)"
+    schemes: [ckks]
+    backends: [ant, seal, openfhe, phantom]
+    frontend: ONNX
+    supports_fixed_params: partial
+    supports_auto_params: true
+    gpu: true
+    license: Apache-2.0 WITH LLVM-exception (per-file SPDX headers; no top-level LICENSE file)
+    status: active
+    status_reason: >-
+      tiny_mlp and dot_product verified end to end (auto, P-small, P-boot-A) on
+      2026-12-09 with a native CMake build of the pinned commit. The Docker
+      image build has not been run yet.
+    notes: >-
+      Ring degree, q0 bits, scale bits and secret Hamming weight can be fixed;
+      the modulus chain cannot (hence `partial`). Without a fixed ring degree
+      the compiler sizes N from the message length only. The repo
+      also ships the FHE-MP-CNN expert baseline under FHE-MP-CNN/.
+
+  - name: fhelipe
+    display_name: Fhelipe
+    type: nn-compiler
+    repo_url: https://github.com/fhelipe-compiler/fhelipe
+    commit: 891b3086bf6a144deebac79290801253b9cc510c
+    commit_date: "2026-08-04"
+    paper: "Krastev et al., A Tensor Compiler with Automatic Data Packing for Simple and Efficient FHE (PLDI'24)"
+    schemes: [ckks]
+    backends: [lattigo]
+    frontend: Python tensor DSL (tensorfhe)
+    supports_fixed_params: partial
+    supports_auto_params: true
+    gpu: false
+    license: GPL-3.0
+    status: active
+    status_reason: >-
+      tiny_mlp and dot_product verified on P-small on 2026-12-09 with a native
+      SCons build of the pinned commit (Python 3.10 frontend; clang-15 with
+      -include unordered_map, see compilers/fhelipe/Dockerfile). Auto mode
+      (N = 2^16 with bootstrapping keys) ran out of memory on the 8 GB test
+      host. The Docker image build has not been run yet.
+    notes: >-
+      Chosen as the fourth compiler because it also targets Lattigo, which
+      enables same-backend comparison with Orion and HEIR. Only log scale,
+      usable levels and bootstrapping precision are configurable (`partial`).
+      GPL-3.0: check before redistributing a built image.
+
+  - name: concrete_ml
+    display_name: Concrete ML (Zama)
+    type: nn-compiler
+    repo_url: https://github.com/zama-ai/concrete-ml
+    commit: 2c5f1aba337f6d4dbadf9be51a2107cb7fd13308
+    commit_date: "2025-04-04"
+    paper: "Zama, Concrete ML: privacy-preserving ML with TFHE (torch / scikit-learn front ends)"
+    schemes: [tfhe]
+    backends: [concrete]
+    frontend: PyTorch / ONNX (post-training or Brevitas quantization-aware), scikit-learn
+    supports_fixed_params: false
+    supports_auto_params: true
+    gpu: true
+    license: BSD-3-Clause-Clear (Zama states commercial use needs a separate patent license)
+    status: active
+    status_reason: >-
+      Pinned at tag v1.9.0, the version installed from PyPI (concrete-ml==1.9.0).
+    notes: >-
+      TFHE track only (DESIGN.md A6): never ranked against CKKS. Parameters are
+      chosen by the Concrete optimizer (128-bit target); quantization bit width
+      is a benchmark variant (n_bits).
+
+  - name: helayers
+    display_name: IBM HElayers
+    type: nn-compiler
+    repo_url: https://github.com/IBM/helayers
+    commit: 6d3f428ef2fe40566248687f9c487f88ab911a2a
+    commit_date: "2026-10-05"
+    paper: "Aharoni et al., HeLayers: A Tile Tensors Framework for Large Neural Networks on Encrypted Data (PETS'23)"
+    schemes: [ckks]
+    backends: [seal, openfhe, lattigo]
+    frontend: ONNX / Keras import (NeuralNetPlain), automatic packing optimizer
+    supports_fixed_params: partial
+    supports_auto_params: true
+    gpu: false
+    license: IBM community edition license, non-commercial use only, no redistribution (binaries; source not public)
+    status: active
+    status_reason: >-
+      Binary package pyhelayers==1.5.5.4 from PyPI; the pinned repository holds
+      only docs and examples, so the pin does not identify the binaries.
+    notes: >-
+      Do not push its Docker image to a registry (license forbids
+      redistribution). Fixed profiles map to an HeConfigRequirement (slots,
+      depth, precision); HElayers still picks the primes and does not expose
+      the P chain. Weights are kept in plaintext (HElayers encrypts them by
+      default).
+
+  - name: eva
+    display_name: EVA (Microsoft)
+    type: general-compiler
+    repo_url: https://github.com/microsoft/EVA
+    commit: 7ea9d34b0380c25c03fe529fe9a755a6477144ce
+    commit_date: "2021-05-01"
+    paper: "Dathathri et al., EVA: An Encrypted Vector Arithmetic Language and Compiler for Efficient Homomorphic Computation (PLDI'20)"
+    schemes: [ckks]
+    backends: [seal]
+    frontend: Python vector programs (PyEVA)
+    supports_fixed_params: false
+    supports_auto_params: true
+    gpu: false
+    license: MIT
+    status: active
+    status_reason: >-
+      tiny_mlp and dot_product verified end to end on 2026-12-09 with a native
+      build of the pinned commit on SEAL 3.6.4 (Python 3.10).
+    notes: >-
+      Last upstream commit 2021; no bootstrapping, so only leveled benchmarks.
+      Successor of the CHET line of work; dense layers are written as
+      rotation-based vector programs (no tensor operators).
+
+  - name: hecate
+    display_name: Hecate / DaCapo (Yonsei CoreLab)
+    type: nn-compiler
+    repo_url: https://github.com/corelab-src/dacapo
+    commit: 4616402710f39df3e5f5bd7930a6c036025aaac3
+    commit_date: "2025-02-18"
+    paper: >-
+      Lee et al., HECATE: Performance-Aware Scale Optimization for Homomorphic
+      Encryption Compiler (CGO'22); Cheon et al., DaCapo: Automatic Bootstrapping
+      Management Compiler for FHE (USENIX Security'24)
+    schemes: [ckks]
+    backends: [seal]
+    frontend: Python tracing frontend (earth dialect) -> MLIR optimizer -> HEVM bytecode
+    supports_fixed_params: false
+    supports_auto_params: true
+    gpu: false
+    license: MIT
+    status: active
+    status_reason: >-
+      tiny_mlp and dot_product verified end to end on 2026-12-09 with a native
+      build of the pinned commit (MLIR 18, SEAL 4.0.0), default pass ELASM.
+    notes: >-
+      One repository holds the Hecate scale managers (ELASM, PARS, EVA-style
+      waterline) and DaCapo bootstrapping placement. The public SEAL runtime
+      fixes N=2^15 and emulates bootstrapping by decrypt/re-encrypt, so the
+      driver refuses bootstrapped programs; real bootstrapping needs the
+      proprietary HEaaN runtime.
+
+# Candidates for later iterations. `head_commit` is the upstream HEAD seen on
+# 2026-12-09; `unverified` means the official repository was not located.
+deferred:
+  - name: fhe_mp_cnn
+    type: handwritten
+    repo_url: https://github.com/snu-ccl/FHE-MP-CNN
+    head_commit: a752630b1da3c7ed9e5f7f7a7f9aa817db720fdd
+    status: verified-url
+    reason: Expert baseline (Lee et al. ICML'22); planned for iteration 2.
+  - name: fhe_bert_tiny
+    type: handwritten
+    repo_url: https://github.com/narger-ef/FHE-BERT-Tiny
+    head_commit: e183da923d2912b9713bee697c2a4f361b318e6d
+    status: verified-url
+    reason: Transformer baseline; planned for iteration 2.
+  - name: heco
+    type: general-compiler
+    repo_url: https://github.com/MarbleHE/HECO
+    head_commit: 73a2b3d88f3394ce42759c6e8967a5cf39383b72
+    status: verified-url
+    reason: Small programs only (T0); planned for the kernels category.
+  - name: orbit
+    type: nn-compiler
+    status: unverified
+    reason: Zenodo artifact zenodo.org/records/20278435 not inspected in this iteration.
+  - name: halo
+    type: nn-compiler
+    status: unverified
+    reason: Public code not checked in this iteration.
+  - name: resbm
+    type: nn-compiler
+    status: unverified
+    reason: Not searched separately; ANT-ACE at the pinned commit contains resbm*.cxx sources in fhe-cmplr/ckks.
+  - name: neujeans
+    type: handwritten
+    status: unverified
+    reason: Public code not checked in this iteration.
+  - name: autofhe
+    type: handwritten
+    status: unverified
+    reason: Public code not checked in this iteration.
+  - name: cheddar
+    type: handwritten
+    status: unverified
+    reason: GPU library; reachable as Orion/HEIR backend. GPU track only.
+
+excluded:
+  - name: he-transformer
+    type: nn-compiler
+    repo_url: https://github.com/IntelAI/he-transformer
+    head_commit: 6341ed8f04049c97a39a3d7f3f5684119095433e
+    status: discontinued
+    reason: >-
+      Discontinued and archived by Intel; tied to nGraph, which is itself
+      discontinued. Kept here so the survey records why it is absent.

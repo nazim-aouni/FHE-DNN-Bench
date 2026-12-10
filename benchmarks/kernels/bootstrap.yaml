@@ -1,0 +1,43 @@
+id: bootstrap
+category: kernels
+description: One full-slot CKKS bootstrapping, nothing else.
+dataset: null
+input_shape:
+- 32768
+output_shape:
+- 32768
+layers: []
+architecture:
+  builder: bootstrap_kernel
+  size: 32768
+activation: null
+variants: {}
+base_variant: {}
+schemes:
+- ckks
+bootstrapping: true
+default_profile: P-boot-A
+track: fixed-model
+weights_url: null
+weights_sha256: null
+weights_generator:
+  kind: splitmix64_uniform
+  seed: 20262927
+inputs_generator:
+  kind: splitmix64_uniform
+  seed: 20262977
+  low: -1.0
+  high: 1.0
+  count: 1
+reference_outputs_url: null
+reference_outputs_sha256: null
+accuracy_plaintext: null
+pass_criteria:
+  min_precision_bits: 4
+sources:
+- heir:tests/Examples/lattigo/ckks/bootstrapping/
+- ant_ace:fhe-cmplr/rtlib/ant/dataset/bootstrap_full.cxx
+- orion:tests/oracle/test_bootstrap.py
+- fhelipe:backend/src/test/test_t_bootstrap_c.cc
+status: ready
+notes: null

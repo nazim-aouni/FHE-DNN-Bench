@@ -1,0 +1,51 @@
+id: helrm_criteo
+category: general_ml
+description: HELRM recommendation model (DLRM-style) on Criteo.
+dataset: Criteo
+input_shape:
+- 13
+output_shape:
+- 1
+layers:
+- op: embedding
+- op: mlp
+- op: interaction
+architecture:
+  builder: helrm
+activation:
+  kind: relu
+  approximation: composite_sign
+variants: {}
+base_variant: {}
+schemes:
+- ckks
+- tfhe
+bootstrapping: false
+default_profile: P-boot-A
+track: fixed-model
+weights_url: null
+weights_sha256: null
+weights_generator:
+  kind: splitmix64_uniform
+  seed: 20262523
+inputs_generator:
+  kind: splitmix64_uniform
+  seed: 20262573
+  low: -1.0
+  high: 1.0
+  count: 4
+reference_outputs_url: null
+reference_outputs_sha256: null
+accuracy_plaintext: null
+pass_criteria:
+  min_precision_bits: 12
+  min_precision_bits_by_scheme:
+    tfhe: 4
+sources:
+- orion:orion/models/helrm.py
+- orion:examples/criteo/
+- orion:model_state/helrm.pth
+status: ready
+notes: Sizes of Orion's examples/run_helrm.py (4 dense features, vocabularies 4/3/2, hidden 2). The one-hot
+  sparse features are multiplied by the embedding table as a matrix product, as in Orion. Inputs are synthetic
+  (not valid one-hot vectors), which does not change the computation.

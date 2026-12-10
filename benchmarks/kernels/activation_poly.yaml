@@ -1,0 +1,52 @@
+id: activation_poly
+category: kernels
+description: Smooth activations evaluated as polynomials (sigmoid, GELU, SiLU).
+dataset: null
+input_shape:
+- 1024
+output_shape:
+- 1024
+layers: []
+architecture:
+  builder: activation_kernel
+activation:
+  kind: sigmoid
+  approximation: chebyshev_interpolant
+  degree: 15
+variants:
+  function:
+  - sigmoid
+  - gelu
+  - silu
+base_variant:
+  function: sigmoid
+schemes:
+- ckks
+- tfhe
+bootstrapping: false
+default_profile: P-small
+track: fixed-model
+weights_url: null
+weights_sha256: null
+weights_generator:
+  kind: splitmix64_uniform
+  seed: 20262826
+inputs_generator:
+  kind: splitmix64_uniform
+  seed: 20262876
+  low: -8.0
+  high: 8.0
+  count: 2
+reference_outputs_url: null
+reference_outputs_sha256: null
+accuracy_plaintext: null
+pass_criteria:
+  min_precision_bits: 8
+  min_precision_bits_by_scheme:
+    tfhe: 4
+sources:
+- heir:tests/Examples/common/sigmoid.mlir
+- heir:tests/Examples/lattigo/ckks/gelu/
+- orion:orion/nn/activation.py#SiLU
+status: ready
+notes: null

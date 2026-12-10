@@ -1,0 +1,60 @@
+id: conv2d
+category: kernels
+description: Single 3x3 convolution layer, isolating packing and rotation cost.
+dataset: null
+input_shape:
+- 16
+- 32
+- 32
+output_shape: null
+layers:
+- op: conv2d
+  in_channels: 16
+  out_channels: 16
+  kernel: 3
+  padding: 1
+architecture:
+  builder: conv2d_kernel
+activation: null
+variants:
+  shape:
+  - 3x16x32
+  - 16x16x32
+  - 32x32x16
+  - 64x64x8
+  - 64x64x56
+  - 128x128x28
+  - 256x256x14
+  - 512x512x7
+base_variant:
+  shape: 16x16x32
+schemes:
+- ckks
+- tfhe
+bootstrapping: false
+default_profile: P-small
+track: fixed-model
+weights_url: null
+weights_sha256: null
+weights_generator:
+  kind: splitmix64_uniform
+  seed: 20263028
+inputs_generator:
+  kind: splitmix64_uniform
+  seed: 20263078
+  low: -1.0
+  high: 1.0
+  count: 2
+reference_outputs_url: null
+reference_outputs_sha256: null
+accuracy_plaintext: null
+pass_criteria:
+  min_precision_bits: 8
+  min_precision_bits_by_scheme:
+    tfhe: 4
+sources:
+- ant_ace:fhe-cmplr/rtlib/ant/dataset/conv_*_pre.onnx.inc
+- heir:tests/Examples/lattigo/ckks/conv2d_nchw_padded/
+- heir:tests/Examples/common/conv2d_nchw_padded.mlir
+status: ready
+notes: Shape variants are ANT-ACE's CinxCoutxHxW kernel set; 3x3 kernels.

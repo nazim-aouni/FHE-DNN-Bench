@@ -1,0 +1,117 @@
+{
+  "schema_version": 1,
+  "run_id": "orion__tiny_mlp__P-small__lattigo__t1__3aa7b2a0b2",
+  "timestamp": "2026-12-09T21:26:09.011406+00:00",
+  "benchmark": "tiny_mlp",
+  "category": "smoke",
+  "variant": {},
+  "track": "fixed-model",
+  "scheme": "ckks",
+  "compiler": "orion",
+  "compiler_commit": "6dd80795a2900de2d46509a66de542c6b8b269b8",
+  "backend": "lattigo",
+  "backend_version": "orion@1.0.2",
+  "params_mode": "fixed",
+  "param_profile": "P-small",
+  "params": {
+    "N": 8192,
+    "log_n": 13,
+    "logQP": 218,
+    "log_q": [
+      50,
+      30,
+      30,
+      30,
+      30
+    ],
+    "log_p": [
+      48
+    ],
+    "L": 4,
+    "levels_after_bts": null,
+    "dnum": 5,
+    "scale_bits": 30,
+    "h": 5461,
+    "sec_bits": null,
+    "sec_method": "unverified: fixed-weight secret: HE Standard table assumes uniform ternary",
+    "sec_flagged": true,
+    "sec_verdict": "unverified"
+  },
+  "hw": {
+    "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+    "cores_physical": 2,
+    "cores_logical": 2,
+    "threads": 1,
+    "cpu_list": "0",
+    "governor": null,
+    "turbo": null,
+    "smt": "notsupported",
+    "mem_total_mib": 8023.734375,
+    "kernel": "6.18.44-fc-v1422",
+    "host": "vm"
+  },
+  "threads": 1,
+  "status": "ok",
+  "error": null,
+  "compile_s": 3.9760107970000718,
+  "compile_status": "ok",
+  "latency_s": {
+    "median": 0.06771331000004466,
+    "iqr": 0.0014539287499246711,
+    "runs": 5,
+    "q1": 0.06695595924998088,
+    "q3": 0.06840988799990555,
+    "min": 0.06694078425005046,
+    "max": 0.06943388324998523
+  },
+  "samples_per_batch": 1,
+  "amortized_s": 0.06771331000004466,
+  "client": {
+    "keygen_s": null,
+    "encrypt_s": 0.006104710999920826,
+    "decrypt_s": 0.001224220999915815,
+    "ct_in_bytes": 524288,
+    "ct_out_bytes": 131072
+  },
+  "rot_keys": 7,
+  "key_mib": 30.0,
+  "peak_ram_mib": 1198.79296875,
+  "plaintext_weights_mib": null,
+  "ops": {
+    "rot": 9,
+    "ctct_mul": 1,
+    "ptct_mul": 0,
+    "scalar_mul": 0,
+    "add": 11,
+    "rescale": 1,
+    "relin": 1,
+    "ks": 0,
+    "mod_drop": 0,
+    "bts": 0,
+    "pbs": 0,
+    "linear_transform": 2
+  },
+  "ops_static": null,
+  "ops_source": "dynamic:orion-python-evaluator",
+  "ops_crosscheck": null,
+  "ops_per_layer": {},
+  "levels_consumed": null,
+  "normalized_cost_s": 0.08225296799878379,
+  "normalized_reference": "lattigo",
+  "normalized_missing_ops": [
+    "linear_transform"
+  ],
+  "precision_bits": 11.622062876994809,
+  "max_abs_error": 0.000317256451626835,
+  "mean_abs_error": 0.00011192960672794065,
+  "argmax_agreement": 1.0,
+  "acc_delta_pp": null,
+  "n_eval_samples": 4,
+  "passed": true,
+  "extra": {
+    "artifact": {
+      "input_level": 3,
+      "bootstrapping_keys_counted": false
+    }
+  }
+}

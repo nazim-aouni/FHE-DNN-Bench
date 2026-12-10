@@ -1,0 +1,52 @@
+id: bert_tiny_encoder
+category: transformer
+description: BERT-tiny encoder block (ct x ct matmul, softmax, LayerNorm).
+dataset: SST-2
+input_shape:
+- 128
+- 128
+output_shape:
+- 128
+- 128
+layers: []
+architecture:
+  builder: bert_encoder
+activation:
+  kind: gelu
+  approximation: chebyshev_interpolant
+  degree: 15
+variants:
+  seq_len:
+  - 16
+  - 128
+base_variant:
+  seq_len: 128
+schemes:
+- ckks
+- tfhe
+bootstrapping: true
+default_profile: P-boot-A
+track: fixed-model
+weights_url: null
+weights_sha256: null
+weights_generator:
+  kind: splitmix64_uniform
+  seed: 20263533
+inputs_generator:
+  kind: splitmix64_uniform
+  seed: 20263583
+  low: -1.0
+  high: 1.0
+  count: 1
+reference_outputs_url: null
+reference_outputs_sha256: null
+accuracy_plaintext: null
+pass_criteria:
+  min_precision_bits: 4
+  min_precision_bits_by_scheme:
+    tfhe: 4
+sources:
+- deferred:fhe_bert_tiny
+status: ready
+notes: One BERT-tiny encoder layer (hidden 128, 2 heads, FFN 512) on client-side embeddings. Softmax and
+  LayerNorm use the fixed-model polynomial definitions in fhe_dnn_bench/models/activations.py.

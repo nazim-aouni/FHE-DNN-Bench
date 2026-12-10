@@ -1,0 +1,53 @@
+id: relu_approx
+category: kernels
+description: ReLU approximation alone (composite minimax).
+dataset: null
+input_shape:
+- 1024
+output_shape:
+- 1024
+layers: []
+architecture:
+  builder: activation_kernel
+  function: relu
+activation:
+  kind: relu
+  approximation: composite_sign
+  degree:
+  - 7
+  - 7
+  - 7
+  - 7
+variants: {}
+base_variant: {}
+schemes:
+- ckks
+- tfhe
+bootstrapping: true
+default_profile: P-boot-A
+track: fixed-model
+weights_url: null
+weights_sha256: null
+weights_generator:
+  kind: splitmix64_uniform
+  seed: 20263331
+inputs_generator:
+  kind: splitmix64_uniform
+  seed: 20263381
+  low: -1.0
+  high: 1.0
+  count: 2
+reference_outputs_url: null
+reference_outputs_sha256: null
+accuracy_plaintext: null
+pass_criteria:
+  min_precision_bits: 6
+  min_precision_bits_by_scheme:
+    tfhe: 4
+sources:
+- heir:tests/Examples/common/relu_composite.mlir
+- heir:tests/Examples/lattigo/ckks/relu_composite/
+- fhelipe:frontend/fheapps/base/relu.py
+- orion:orion/nn/activation.py#ReLU
+status: ready
+notes: null

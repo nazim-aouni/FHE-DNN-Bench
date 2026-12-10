@@ -1,0 +1,52 @@
+id: vit_tiny_mnist
+category: transformer
+description: Tiny ViT on MNIST.
+dataset: MNIST
+input_shape:
+- 3
+- 224
+- 224
+output_shape:
+- 10
+layers: []
+architecture:
+  builder: vit
+activation:
+  kind: gelu
+  approximation: chebyshev_interpolant
+  degree: 15
+variants:
+  layers:
+  - 1
+  - 12
+base_variant:
+  layers: 12
+schemes:
+- ckks
+- tfhe
+bootstrapping: true
+default_profile: P-boot-A
+track: fixed-model
+weights_url: null
+weights_sha256: null
+weights_generator:
+  kind: splitmix64_uniform
+  seed: 20263836
+inputs_generator:
+  kind: splitmix64_uniform
+  seed: 20263886
+  low: -1.0
+  high: 1.0
+  count: 1
+reference_outputs_url: null
+reference_outputs_sha256: null
+accuracy_plaintext: null
+pass_criteria:
+  min_precision_bits: 4
+  min_precision_bits_by_scheme:
+    tfhe: 4
+sources:
+- heir:benchmark/inference/models.toml#models.vit_tiny_mnist
+status: ready
+notes: ViT-Tiny sizes of abidlabs/mnist-vit-tiny-1min (224x224x3, patch 16, hidden 192, 3 heads, MLP 768,
+  12 layers), pre-norm, with mean pooling in place of the CLS token.

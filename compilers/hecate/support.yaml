@@ -1,0 +1,97 @@
+compiler: hecate
+default:
+  status: unsupported
+  reason: No benchmark spec with this id.
+benchmarks:
+  tiny_mlp:
+    status: supported
+    implementation: benchmarks/smoke/tiny_mlp/model.py
+    reason: Traced vector program; dense layers by the diagonal method (rotations of a tiled vector).
+  dot_product:
+    status: supported
+    implementation: benchmarks/smoke/dot_product/model.py
+  matvec_pt_ct:
+    status: supported
+    implementation: benchmarks/kernels/matvec_pt_ct/model.py
+    reason: Generated from the shared model graph by benchmarks/hecate_graph.py.
+  lola_mnist:
+    status: supported
+    implementation: benchmarks/cnn/lola_mnist/model.py
+    reason: Generated from the shared model graph by benchmarks/hecate_graph.py.
+  activation_poly:
+    status: supported
+    implementation: benchmarks/kernels/activation_poly/model.py
+    reason: Generated from the shared model graph by benchmarks/hecate_graph.py.
+  resnet20_cifar10:
+    status: unsupported
+    reason: Multiplicative depth about 363 exceeds the 13 levels available without bootstrapping.
+  bootstrap:
+    status: unsupported
+    reason: the SEAL HEVM has no bootstrapping.
+  logreg_training:
+    status: unsupported
+    reason: Needs 262,144 slots in one ciphertext; the SEAL HEVM offers 16,384.
+  alexnet_cifar10:
+    status: unsupported
+    reason: Needs 65,536 slots in one ciphertext; the SEAL HEVM offers 16,384.
+  lenet5_mnist:
+    status: supported
+    implementation: benchmarks/cnn/lenet5_mnist/model.py
+    reason: Generated from the shared model graph by benchmarks/hecate_graph.py.
+  lola_cifar10:
+    status: unsupported
+    reason: The 10x10 convolution's dense-diagonal matrix exceeds 16 M nonzeros.
+  mobilenet_v1_tinyimagenet:
+    status: unsupported
+    reason: Needs 262,144 slots in one ciphertext; the SEAL HEVM offers 16,384.
+  mobilenet_v2_fashion_mnist:
+    status: unsupported
+    reason: Needs 2,097,152 slots in one ciphertext; the SEAL HEVM offers 16,384.
+  resnet18_cifar10:
+    status: unsupported
+    reason: Needs 65,536 slots in one ciphertext; the SEAL HEVM offers 16,384.
+  resnet32_cifar100:
+    status: unsupported
+    reason: Multiplicative depth about 591 exceeds the 13 levels available without bootstrapping.
+  squeezenet_cifar10:
+    status: unsupported
+    reason: Multiplicative depth about 23 exceeds the 13 levels available without bootstrapping.
+  vgg16_cifar10:
+    status: unsupported
+    reason: Needs 65,536 slots in one ciphertext; the SEAL HEVM offers 16,384.
+  yolov1_resnet34:
+    status: unsupported
+    reason: Needs 4,194,304 slots in one ciphertext; the SEAL HEVM offers 16,384.
+  helrm_criteo:
+    status: unsupported
+    reason: Multiplicative depth about 79 exceeds the 13 levels available without bootstrapping.
+  mlp_mnist:
+    status: supported
+    implementation: benchmarks/general_ml/mlp_mnist/model.py
+    reason: Generated from the shared model graph by benchmarks/hecate_graph.py.
+  conv2d:
+    status: supported
+    implementation: benchmarks/kernels/conv2d/model.py
+    reason: Generated from the shared model graph by benchmarks/hecate_graph.py.
+  matmul_ct_ct:
+    status: supported
+    implementation: benchmarks/kernels/matmul_ct_ct/model.py
+    reason: Generated from the shared model graph by benchmarks/hecate_graph.py.
+  relu_approx:
+    status: unsupported
+    reason: Multiplicative depth about 18 exceeds the 13 levels available without bootstrapping.
+  rnn_imdb:
+    status: unsupported
+    reason: Multiplicative depth about 1002 exceeds the 13 levels available without bootstrapping.
+  bert_tiny_encoder:
+    status: unsupported
+    reason: Needs 1,048,576 slots in one ciphertext; the SEAL HEVM offers 16,384.
+  llama_block:
+    status: unsupported
+    reason: Needs 65,536 slots in one ciphertext; the SEAL HEVM offers 16,384.
+  swin_tiny_cifar10:
+    status: unsupported
+    reason: Needs 8,388,608 slots in one ciphertext; the SEAL HEVM offers 16,384.
+  vit_tiny_mnist:
+    status: unsupported
+    reason: Needs 4,194,304 slots in one ciphertext; the SEAL HEVM offers 16,384.

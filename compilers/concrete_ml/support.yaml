@@ -1,0 +1,122 @@
+compiler: concrete_ml
+default:
+  status: unsupported
+  reason: No benchmark spec with this id.
+benchmarks:
+  tiny_mlp:
+    status: supported
+    implementation: benchmarks/smoke/tiny_mlp/model.py
+    reason: Quantized (n_bits = 5 by default); TFHE track.
+  dot_product:
+    status: supported
+    implementation: benchmarks/smoke/dot_product/model.py
+    reason: Quantized; TFHE track.
+  mlp_mnist:
+    status: supported
+    implementation: benchmarks/general_ml/mlp_mnist/model.py
+    reason: Generated from the shared model graph by benchmarks/cml_graph.py.
+    upstream_example: docs/deep-learning (torch MLP examples)
+  vgg16_cifar10:
+    status: supported
+    implementation: benchmarks/cnn/vgg16_cifar10/model.py
+    reason: Generated from the shared model graph by benchmarks/cml_graph.py.
+    upstream_example: use_case_examples/cifar/
+  resnet18_cifar10:
+    status: supported
+    implementation: benchmarks/cnn/resnet18_cifar10/model.py
+    reason: Generated from the shared model graph by benchmarks/cml_graph.py.
+    upstream_example: use_case_examples/resnet/ (ImageNet ResNet-18)
+  resnet20_cifar10:
+    status: supported
+    implementation: benchmarks/cnn/resnet20_cifar10/model.py
+    reason: Generated from the shared model graph by benchmarks/cml_graph.py.
+  bert_tiny_encoder:
+    status: supported
+    implementation: benchmarks/transformer/bert_tiny_encoder/model.py
+    reason: Generated from the shared model graph by benchmarks/cml_graph.py.
+    upstream_example: use_case_examples/sentiment_analysis_with_transformer/
+  llama_block:
+    status: supported
+    implementation: benchmarks/transformer/llama_block/model.py
+    reason: Generated from the shared model graph by benchmarks/cml_graph.py.
+    upstream_example: use_case_examples/llm/ (hybrid model, partly in clear)
+  bootstrap:
+    status: unsupported
+    reason: A CKKS bootstrapping kernel has no TFHE counterpart (every TFHE table lookup bootstraps).
+  logreg_training:
+    status: supported
+    implementation: benchmarks/general_ml/logreg_training/model.py
+    reason: Generated from the shared model graph by benchmarks/cml_graph.py.
+    upstream_example: concrete.ml.sklearn.SGDClassifier (encrypted training)
+  alexnet_cifar10:
+    status: supported
+    implementation: benchmarks/cnn/alexnet_cifar10/model.py
+    reason: Generated from the shared model graph by benchmarks/cml_graph.py.
+  lenet5_mnist:
+    status: supported
+    implementation: benchmarks/cnn/lenet5_mnist/model.py
+    reason: Generated from the shared model graph by benchmarks/cml_graph.py.
+  lola_cifar10:
+    status: supported
+    implementation: benchmarks/cnn/lola_cifar10/model.py
+    reason: Generated from the shared model graph by benchmarks/cml_graph.py.
+  lola_mnist:
+    status: supported
+    implementation: benchmarks/cnn/lola_mnist/model.py
+    reason: Generated from the shared model graph by benchmarks/cml_graph.py.
+  mobilenet_v1_tinyimagenet:
+    status: supported
+    implementation: benchmarks/cnn/mobilenet_v1_tinyimagenet/model.py
+    reason: Generated from the shared model graph by benchmarks/cml_graph.py.
+  mobilenet_v2_fashion_mnist:
+    status: supported
+    implementation: benchmarks/cnn/mobilenet_v2_fashion_mnist/model.py
+    reason: Generated from the shared model graph by benchmarks/cml_graph.py.
+  resnet32_cifar100:
+    status: supported
+    implementation: benchmarks/cnn/resnet32_cifar100/model.py
+    reason: Generated from the shared model graph by benchmarks/cml_graph.py.
+  squeezenet_cifar10:
+    status: supported
+    implementation: benchmarks/cnn/squeezenet_cifar10/model.py
+    reason: Generated from the shared model graph by benchmarks/cml_graph.py.
+  yolov1_resnet34:
+    status: supported
+    implementation: benchmarks/cnn/yolov1_resnet34/model.py
+    reason: Generated from the shared model graph by benchmarks/cml_graph.py.
+  helrm_criteo:
+    status: supported
+    implementation: benchmarks/general_ml/helrm_criteo/model.py
+    reason: Generated from the shared model graph by benchmarks/cml_graph.py.
+  activation_poly:
+    status: supported
+    implementation: benchmarks/kernels/activation_poly/model.py
+    reason: Generated from the shared model graph by benchmarks/cml_graph.py.
+  conv2d:
+    status: supported
+    implementation: benchmarks/kernels/conv2d/model.py
+    reason: Generated from the shared model graph by benchmarks/cml_graph.py.
+  matmul_ct_ct:
+    status: supported
+    implementation: benchmarks/kernels/matmul_ct_ct/model.py
+    reason: Generated from the shared model graph by benchmarks/cml_graph.py.
+  matvec_pt_ct:
+    status: supported
+    implementation: benchmarks/kernels/matvec_pt_ct/model.py
+    reason: Generated from the shared model graph by benchmarks/cml_graph.py.
+  relu_approx:
+    status: supported
+    implementation: benchmarks/kernels/relu_approx/model.py
+    reason: Generated from the shared model graph by benchmarks/cml_graph.py.
+  rnn_imdb:
+    status: supported
+    implementation: benchmarks/rnn/rnn_imdb/model.py
+    reason: Generated from the shared model graph by benchmarks/cml_graph.py.
+  swin_tiny_cifar10:
+    status: supported
+    implementation: benchmarks/transformer/swin_tiny_cifar10/model.py
+    reason: Generated from the shared model graph by benchmarks/cml_graph.py.
+  vit_tiny_mnist:
+    status: supported
+    implementation: benchmarks/transformer/vit_tiny_mnist/model.py
+    reason: Generated from the shared model graph by benchmarks/cml_graph.py.

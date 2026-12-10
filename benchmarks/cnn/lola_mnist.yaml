@@ -1,0 +1,65 @@
+id: lola_mnist
+category: cnn
+description: 'LoLa-style CNN: one strided conv, two dense layers, square activations (leveled).'
+dataset: MNIST
+input_shape:
+- 1
+- 28
+- 28
+output_shape:
+- 10
+layers:
+- op: conv2d
+  out_channels: 5
+  kernel: 5
+  stride: 2
+  padding: 1
+- op: act
+- op: dense
+  in: 845
+  out: 100
+- op: act
+- op: dense
+  in: 100
+  out: 10
+architecture:
+  builder: lola_mnist
+activation:
+  kind: square
+  degree: 2
+variants: {}
+base_variant: {}
+schemes:
+- ckks
+- tfhe
+bootstrapping: false
+default_profile: P-small
+track: fixed-model
+weights_url: null
+weights_sha256: null
+weights_generator:
+  kind: splitmix64_uniform
+  seed: 20261614
+inputs_generator:
+  kind: splitmix64_uniform
+  seed: 20261664
+  low: -1.0
+  high: 1.0
+  count: 4
+reference_outputs_url: null
+reference_outputs_sha256: null
+accuracy_plaintext: null
+pass_criteria:
+  max_accuracy_drop_pp: 1.0
+  min_precision_bits: 8
+  min_precision_bits_by_scheme:
+    tfhe: 4
+sources:
+- fhelipe:frontend/fheapps/lola/lola_mnist.py
+- heir:tests/Examples/common/lola.mlir
+- heir:tests/Examples/lattigo/ckks/lola/
+- orion:orion/models/lola.py
+- orion:configs/lola.yml
+status: ready
+notes: Fixed-model architecture follows Fhelipe (5x5 kernel, 5x13x13 = 845 features). Orion's upstream
+  LoLA uses a 2x2 kernel (980 features); its implementation must be adapted.
