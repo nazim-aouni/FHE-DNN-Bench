@@ -128,11 +128,6 @@ because of their size), `bash compilers/unpack_sources.sh` unpacks them instead.
 | `Slurm scripts/`, `scripts/hpc/` | Cluster job and setup scripts, written for NYU Abu Dhabi's Jubail cluster; adapt partitions, reservations, and memory limits for other clusters |
 | `results/` | Local run records and generated summaries; most outputs are ignored by Git |
 
-## Citing
-
-If you use FHE-DNN-Bench, please cite it using the metadata in
-[`CITATION.cff`](CITATION.cff). GitHub also offers it as "Cite this repository".
-
 ## License
 
 FHE-DNN-Bench is released under the [MIT License](LICENSE). The compilers it
