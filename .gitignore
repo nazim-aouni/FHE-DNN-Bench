@@ -10,20 +10,12 @@ htmlcov/
 build/
 dist/
 
-# Data and weights are fetched or generated, never committed
-data/
-*.npz
-*.pt
-*.pth
-*.onnx
-*.h5
-*.safetensors
-
 # Results: keep the folder skeleton and small summaries, not bulky artifacts
 results/raw/**
 !results/raw/.gitkeep
 results/aggregated/**
 !results/aggregated/.gitkeep
+!results/aggregated/summary.csv
 results/work/
 results/logs/
 *.parquet
