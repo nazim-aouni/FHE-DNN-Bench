@@ -1,0 +1,29 @@
+[submodule "compilers/orion/src"]
+	path = compilers/orion/src
+	url = https://github.com/baahl-nyu/orion.git
+	shallow = true
+
+[submodule "compilers/heir/src"]
+	path = compilers/heir/src
+	url = https://github.com/google/heir.git
+	shallow = true
+
+[submodule "compilers/concrete_ml/src"]
+	path = compilers/concrete_ml/src
+	url = https://github.com/zama-ai/concrete-ml.git
+	shallow = true
+
+[submodule "compilers/helayers/src"]
+	path = compilers/helayers/src
+	url = https://github.com/IBM/helayers.git
+	shallow = true
+
+[submodule "compilers/eva/src"]
+	path = compilers/eva/src
+	url = https://github.com/microsoft/EVA.git
+	shallow = true
+
+[submodule "compilers/hecate/src"]
+	path = compilers/hecate/src
+	url = https://github.com/corelab-src/dacapo.git
+	shallow = true

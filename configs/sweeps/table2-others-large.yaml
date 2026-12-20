@@ -1,0 +1,43 @@
+# Orion Table 2, CIFAR-10 / Tiny ImageNet / ImageNet rows, on ANT-ACE, Fhelipe and Orbit.
+# Same networks, weights (trained here; torchvision's for ResNet-34/50) and activation
+# polynomials as Orion's rows. Run as the "large job package":
+#   sbatch "Slurm scripts/large_job_package.sbatch"
+# Longest rows first. Rows a compiler does not support are skipped (support.yaml).
+name: table2-others-large
+compilers: [ant_ace, fhelipe, orbit]
+benchmarks:
+  - t2_resnet50_imagenet_silu
+  - t2_resnet34_imagenet_silu
+  - t2_resnet18_tiny_silu
+  - t2_mobilenet_tiny_silu
+  - t2_vgg16_cifar10_relu
+  - t2_resnet20_cifar10_relu
+  - t2_vgg16_cifar10_silu
+  - t2_alexnet_cifar10_relu
+  - t2_alexnet_cifar10_silu
+  - t2_resnet20_cifar10_silu
+params: [spec]
+backends: native
+threads: [1]
+tracks: [fixed-model]
+variants: base
+runs: 5
+max_runs: 30
+min_time_s: 60
+warmup: 1
+timeout_s: null
+# Memory per job: Orion's requests for the same rows (configs/sweeps/orion-table2.yaml).
+# ImageNet (ResNet-34/50): 1000G for safety (large_job_package.sbatch's IMAGENET_MEM,
+# which overrides these two values for every compiler). Orion ran them with keys on disk
+# at 300G/384G; ANT-ACE and Orbit have no disk mode. A job that runs out of memory is resubmitted by
+# large_job_package.sbatch one step up the ladder 64G -> 128G -> 200G -> 384G -> 700G -> 1000G -> 1400G;
+# a request Slurm refuses falls back one step down.
+slurm_mem:
+  default: 384G
+  t2_resnet20_cifar10_relu: 200G
+  t2_resnet20_cifar10_silu: 200G
+  t2_vgg16_cifar10_relu: 700G
+  t2_vgg16_cifar10_silu: 700G
+  t2_resnet18_tiny_silu: 700G
+  t2_resnet34_imagenet_silu: 1000G
+  t2_resnet50_imagenet_silu: 1000G

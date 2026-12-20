@@ -1,0 +1,52 @@
+id: t2_mlp_mnist
+category: orion_table2
+description: 'Orion paper Table 2: MLP on MNIST, x^2.'
+dataset: MNIST
+input_shape:
+- 1
+- 28
+- 28
+output_shape:
+- 10
+torch_model:
+  source: orion
+  model: MLP
+  args: {}
+  activation: x2
+  fit: input
+  weights:
+    source: trained
+    train:
+      epochs: 50
+      lr: 0.01
+      batch_size: 128
+schemes:
+- ckks
+bootstrapping: false
+default_profile: orion-mnist
+track: fixed-model
+inputs_generator:
+  kind: dataset
+  dataset: mnist
+  index: 0
+  count: 1
+  seed: 42
+published:
+  source: Ebel et al., Orion, ASPLOS 2025, Table 2 (Xeon Platinum 8581C, 1 thread, Lattigo)
+  rotations: 70
+  depth: 5
+  bootstraps: 0
+  mean_precision_bits: 4.6
+  latency_s: 0.29
+  accuracy_clear_pct: 98.02
+  accuracy_fhe_pct: 98.03
+  params_m: 0.12
+  flops_m: 0.12
+pass_criteria: {}
+sources:
+- orion:orion/models/mlp.py
+- orion-paper:configs/mlp/lola.yaml
+status: ready
+notes: 'Weights: trained in cleartext with Orion''s training loop (scripts/train_table2.py, on a GPU);
+  the clear test accuracy is stored with the weights. The pass criterion is left empty: precision is recorded,
+  not judged.'

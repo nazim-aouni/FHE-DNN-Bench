@@ -61,12 +61,19 @@ def select_specs(bench: str | None = None, category: str | None = None) -> list[
     return [s for s in specs if category is None or s.category.value == category]
 
 
+#: Sweep params value meaning "the spec's own profile" (its default_profile, fixed).
+SPEC_PROFILE = "spec"
+
+
 def expand_params(values: Iterable[str]) -> list[str]:
     out = []
     for value in values:
         value = value.strip()
+        if value == SPEC_PROFILE:
+            out.append(value)
+            continue
         if value != "auto" and not value.startswith("fixed:"):
-            raise ValueError(f"bad params value '{value}' (use auto or fixed:<profile>)")
+            raise ValueError(f"bad params value '{value}' (use auto, spec or fixed:<profile>)")
         if value.startswith("fixed:"):
             load_profile(value.split(":", 1)[1])  # fail early on typos
         out.append(value)
@@ -331,9 +338,19 @@ def expand_sweep(sweep: dict[str, Any]) -> Iterator[Job]:
         for (spec, chosen), p, backend, t, track in product(
             entries, params, backends, threads, tracks
         ):
+            if p == SPEC_PROFILE:
+                if not spec.default_profile:
+                    raise ValueError(f"{spec.id}: params 'spec' needs a default_profile")
+                p = f"fixed:{spec.default_profile}"
+            # A spec may override the run protocol (e.g. a single inference for ImageNet).
+            proto = spec.protocol or {}
             for variant in chosen or _variants(spec, sweep.get("variants", "base")):
                 yield replace(
                     base,
+                    runs=int(proto.get("runs", base.runs)),
+                    max_runs=int(proto["max_runs"]) if "max_runs" in proto else base.max_runs,
+                    min_time_s=float(proto.get("min_time_s", base.min_time_s)),
+                    warmup=int(proto.get("warmup", base.warmup)),
                     compiler=compiler,
                     bench=spec.id,
                     params=p,

@@ -44,3 +44,11 @@ def test_variant_points_are_one_factor_at_a_time():
     assert points[0] == spec.base_variant
     for p in points[1:]:
         assert sum(p[k] != spec.base_variant[k] for k in p) == 1
+
+
+def test_table2_specs_carry_the_paper_figures():
+    t2 = [s for s in iter_specs() if s.category is Category.ORION_TABLE2]
+    assert len(t2) == 13
+    for s in t2:
+        assert s.torch_model and s.default_profile and s.published
+        assert s.inputs_generator.kind == "dataset"

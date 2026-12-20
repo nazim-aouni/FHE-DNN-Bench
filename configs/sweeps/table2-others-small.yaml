@@ -1,0 +1,23 @@
+# Orion Table 2, MNIST rows, on the three other compilers (ANT-ACE, Fhelipe, Orbit).
+# Same networks, weights (trained here) and activation polynomials as Orion's rows; each
+# row's Orion parameter set (params: spec) where the compiler takes it.
+# Run with: bash "Slurm scripts/submit_table2_small.sh" (c2 reservation nodes, <= ~96 GB).
+name: table2-others-small
+compilers: [ant_ace, fhelipe, orbit]
+benchmarks: [t2_lenet5_mnist, t2_mlp_mnist, t2_lola_mnist]
+params: [spec]
+backends: native
+threads: [1]
+tracks: [fixed-model]
+variants: base
+runs: 5
+max_runs: 30
+min_time_s: 60
+warmup: 1
+timeout_s: null
+# Memory per job: Orion's requests for the same rows (configs/sweeps/orion-table2.yaml).
+slurm_mem:
+  default: 64G
+  t2_mlp_mnist: 16G
+  t2_lola_mnist: 16G
+  t2_lenet5_mnist: 64G

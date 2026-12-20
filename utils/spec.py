@@ -26,6 +26,8 @@ class Category(str, Enum):
     RNN = "rnn"
     TRANSFORMER = "transformer"
     KERNELS = "kernels"
+    #: The 13 configurations of Table 2 of the Orion paper (ASPLOS 2025).
+    ORION_TABLE2 = "orion_table2"
 
 
 class Track(str, Enum):
@@ -70,6 +72,20 @@ class InputGenerator(BaseModel):
     count: int = 1
 
 
+class DatasetInputs(BaseModel):
+    """Real test images (or a seeded synthetic image where the dataset is not public)."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    kind: Literal["dataset"] = "dataset"
+    dataset: Literal["mnist", "cifar10", "tiny_imagenet", "synthetic"]
+    #: First test-set index used; samples are consecutive and unshuffled.
+    index: int = 0
+    count: int = 1
+    #: Seed for the network's initialization (torch.manual_seed) and synthetic images.
+    seed: int = 42
+
+
 class PassCriterion(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
@@ -104,10 +120,21 @@ class BenchSpec(BaseModel):
     weights_url: str | None = None
     weights_sha256: str | None = None
     weights_generator: WeightGenerator | None = None
-    inputs_generator: InputGenerator | None = None
+    inputs_generator: InputGenerator | DatasetInputs | None = Field(
+        default=None, discriminator="kind"
+    )
+    #: A network taken as is from a compiler's model zoo, e.g.
+    #: {source: orion, model: ResNet20, args: {dataset: cifar10}, activation: relu, fit: input}.
+    torch_model: dict[str, Any] | None = None
+    #: Per-benchmark overrides of the sweep's run protocol (runs, warmup, max_runs, min_time_s).
+    protocol: dict[str, Any] | None = None
+    #: Compiler-specific settings, keyed by compiler name (e.g. orion: {io_mode: save}).
+    compiler_options: dict[str, dict[str, Any]] = Field(default_factory=dict)
     reference_outputs_url: str | None = None
     reference_outputs_sha256: str | None = None
     accuracy_plaintext: float | None = None
+    #: Figures published for this configuration by its source (e.g. Table 2 of a paper).
+    published: dict[str, Any] = Field(default_factory=dict)
     pass_criteria: PassCriterion = Field(default_factory=PassCriterion)
     sources: list[str] = Field(default_factory=list)
     status: Literal["ready", "weights_pending", "draft"] = "draft"

@@ -1,0 +1,51 @@
+# Table 2 of the Orion paper (Ebel et al., ASPLOS 2025): its 13 configurations, each
+# with the paper's network (Orion's own model class), activation and parameter set.
+# Run with `bash "Slurm scripts/submit_orion_table2.sh"`: one Slurm job per row, with
+# the memory below. Rows are listed longest first, so the long jobs start first.
+name: orion-table2
+compilers: [orion]
+benchmarks:
+  - t2_resnet50_imagenet_silu
+  - t2_resnet34_imagenet_silu
+  - t2_resnet18_tiny_silu
+  - t2_mobilenet_tiny_silu
+  - t2_vgg16_cifar10_relu
+  - t2_resnet20_cifar10_relu
+  - t2_vgg16_cifar10_silu
+  - t2_alexnet_cifar10_relu
+  - t2_alexnet_cifar10_silu
+  - t2_resnet20_cifar10_silu
+  - t2_lenet5_mnist
+  - t2_mlp_mnist
+  - t2_lola_mnist
+params: [spec]           # each row's own parameter set (its spec's default_profile)
+backends: [lattigo]
+threads: [1]             # Lattigo is single-threaded, as in the paper
+tracks: [fixed-model]
+variants: base
+# Evaluation protocol (docs/RUNNING.md, section 5): 1 warm-up, then at least 5 timed
+# runs and more until they add up to 60 s, at most 30. The ImageNet rows override it
+# in their specs: a single inference, as in the paper. No time limit.
+runs: 5
+max_runs: 30
+min_time_s: 60
+warmup: 1
+timeout_s: null
+# Memory per Slurm job (read by submit_orion_table2.sh). Orion keeps every rotation key
+# and encoded weight in RAM, except the ImageNet rows (io_mode save: kept on disk).
+# Measured so far on Jubail: ~26 GiB floor at N = 2^16, AlexNet 262 GiB, VGG-16 > 313 GiB.
+# 384G is the most a regular compute node gives a job. If Slurm refuses a larger request
+# (no such node), the submit script reruns that row on disk with 384G instead.
+# ResNet-20: Orion measured ~118 GB on Jubail (64G ran out of memory); 200G as set on the HPC.
+slurm_mem:
+  default: 384G
+  t2_mlp_mnist: 16G
+  t2_lola_mnist: 16G
+  t2_lenet5_mnist: 64G
+  t2_resnet20_cifar10_relu: 200G
+  t2_resnet20_cifar10_silu: 200G
+  t2_vgg16_cifar10_relu: 700G
+  t2_vgg16_cifar10_silu: 700G
+  t2_resnet18_tiny_silu: 700G
+  t2_resnet34_imagenet_silu: 300G
+  t2_resnet50_imagenet_silu: 384G

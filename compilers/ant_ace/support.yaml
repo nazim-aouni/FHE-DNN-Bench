@@ -114,3 +114,80 @@ benchmarks:
   vit_tiny_mnist:
     status: unsupported
     reason: Its ONNX importer has no rowwise Linear, LayerNorm, softmax or encrypted x encrypted MatMul.
+  t2_alexnet_cifar10_relu:
+    status: supported
+    implementation: benchmarks/orion_table2/t2_alexnet_cifar10_relu/model.py
+    reason: Orion's network with the spec's weights and Orion's activation polynomials (models/orion_graph.py);
+      ONNX by benchmarks/ace_graph.py; ANT-ACE's own packing and bootstrapping.
+  t2_alexnet_cifar10_silu:
+    status: supported
+    implementation: benchmarks/orion_table2/t2_alexnet_cifar10_silu/model.py
+    reason: Orion's network with the spec's weights and Orion's activation polynomials (models/orion_graph.py);
+      ONNX by benchmarks/ace_graph.py; ANT-ACE's own packing and bootstrapping. ONNX checked against the
+      exact network with onnxruntime.
+  t2_lenet5_mnist:
+    status: supported
+    implementation: benchmarks/orion_table2/t2_lenet5_mnist/model.py
+    reason: Orion's network with the spec's weights and Orion's activation polynomials (models/orion_graph.py);
+      ONNX by benchmarks/ace_graph.py; ANT-ACE's own packing and bootstrapping. ONNX checked against the
+      exact network with onnxruntime.
+  t2_lola_mnist:
+    status: supported
+    implementation: benchmarks/orion_table2/t2_lola_mnist/model.py
+    reason: Orion's network with the spec's weights and Orion's activation polynomials (models/orion_graph.py);
+      ONNX by benchmarks/ace_graph.py; ANT-ACE's own packing and bootstrapping.
+  t2_mlp_mnist:
+    status: unsupported
+    implementation: benchmarks/orion_table2/t2_mlp_mnist/model.py
+    reason: "Not run. ANT-ACE's vectorizer rejects the 784 -> 128 fully connected layer: fhe_cmplr stops at
+      nn-addon/vector/src/tensor2vector_util.cxx:68 'k_pad size constraint (TODO)', with Orion's parameters
+      (N = 2^13), with N = 2^14 and with its own parameter choice (checked 2026-12-18)."
+  t2_mobilenet_tiny_silu:
+    status: supported
+    implementation: benchmarks/orion_table2/t2_mobilenet_tiny_silu/model.py
+    reason: Orion's network with the spec's weights and Orion's activation polynomials (models/orion_graph.py);
+      ONNX by benchmarks/ace_graph.py; ANT-ACE's own packing and bootstrapping. ONNX checked against the
+      exact network with onnxruntime.
+  t2_resnet18_tiny_silu:
+    status: supported
+    implementation: benchmarks/orion_table2/t2_resnet18_tiny_silu/model.py
+    reason: Orion's network with the spec's weights and Orion's activation polynomials (models/orion_graph.py);
+      ONNX by benchmarks/ace_graph.py; ANT-ACE's own packing and bootstrapping.
+  t2_resnet20_cifar10_relu:
+    status: supported
+    implementation: benchmarks/orion_table2/t2_resnet20_cifar10_relu/model.py
+    reason: Orion's network with the spec's weights and Orion's activation polynomials (models/orion_graph.py);
+      ONNX by benchmarks/ace_graph.py; ANT-ACE's own packing and bootstrapping. ONNX checked against the
+      exact network with onnxruntime.
+  t2_resnet20_cifar10_silu:
+    status: supported
+    implementation: benchmarks/orion_table2/t2_resnet20_cifar10_silu/model.py
+    reason: Orion's network with the spec's weights and Orion's activation polynomials (models/orion_graph.py);
+      ONNX by benchmarks/ace_graph.py; ANT-ACE's own packing and bootstrapping. ONNX checked against the
+      exact network with onnxruntime.
+  t2_resnet34_imagenet_silu:
+    status: partial
+    implementation: benchmarks/orion_table2/t2_resnet34_imagenet_silu/model.py
+    reason: Orion's network with the spec's weights and Orion's activation polynomials (models/orion_graph.py);
+      ONNX by benchmarks/ace_graph.py; ANT-ACE's own packing and bootstrapping. ImageNet sizes (224x224,
+      up to 2048 channels) are far beyond the ResNet-CIFAR models ANT-ACE was evaluated on; expect very
+      long compile and run times.
+  t2_resnet50_imagenet_silu:
+    status: unsupported
+    implementation: benchmarks/orion_table2/t2_resnet50_imagenet_silu/model.py
+    reason: "Not run. Its tensors (up to 256x56x56 = 802816 values) exceed one ciphertext (32768 slots at
+      N = 2^16). Without sharding, fhe_cmplr stops at the first bottleneck 1x1 convolution
+      (tensor2vector_util.cxx:773, 'after duplicate input, size should <= slot'). With
+      -VEC:ms=32768:sharding, ANT-ACE's sharding pass rejects the element-wise Add/Mul with scalar
+      coefficients of the activation polynomials (t2tsharding_analysis_handler.h:505); it only covers
+      convolutions, pools and tensor+tensor Add. Supporting it would mean extending ANT-ACE's sharding pass."
+  t2_vgg16_cifar10_relu:
+    status: supported
+    implementation: benchmarks/orion_table2/t2_vgg16_cifar10_relu/model.py
+    reason: Orion's network with the spec's weights and Orion's activation polynomials (models/orion_graph.py);
+      ONNX by benchmarks/ace_graph.py; ANT-ACE's own packing and bootstrapping.
+  t2_vgg16_cifar10_silu:
+    status: supported
+    implementation: benchmarks/orion_table2/t2_vgg16_cifar10_silu/model.py
+    reason: Orion's network with the spec's weights and Orion's activation polynomials (models/orion_graph.py);
+      ONNX by benchmarks/ace_graph.py; ANT-ACE's own packing and bootstrapping.

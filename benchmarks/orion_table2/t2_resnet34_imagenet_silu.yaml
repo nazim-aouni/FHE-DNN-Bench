@@ -1,0 +1,62 @@
+id: t2_resnet34_imagenet_silu
+category: orion_table2
+description: 'Orion paper Table 2: ResNet34 on ImageNet, SiLU (degree-127 Chebyshev).'
+dataset: ImageNet
+input_shape:
+- 3
+- 224
+- 224
+output_shape:
+- 1000
+torch_model:
+  source: orion
+  model: ResNet34
+  args:
+    dataset: imagenet
+  activation: silu
+  fit: input
+  weights:
+    source: torchvision
+    name: ResNet34_Weights.IMAGENET1K_V1
+schemes:
+- ckks
+bootstrapping: true
+default_profile: orion-resnet
+track: fixed-model
+inputs_generator:
+  kind: dataset
+  dataset: synthetic
+  index: 0
+  count: 1
+  seed: 42
+published:
+  source: Ebel et al., Orion, ASPLOS 2025, Table 2 (Xeon Platinum 8581C, 1 thread, Lattigo)
+  rotations: 48108
+  depth: 267
+  bootstraps: 146
+  mean_precision_bits: 8.59
+  latency_s: 14338
+  accuracy_clear_pct: 73.66
+  accuracy_fhe_pct: null
+  params_m: 21.8
+  flops_m: 3670
+pass_criteria: {}
+sources:
+- orion:orion/models/resnet.py
+- orion-paper:configs/resnet.yaml
+status: ready
+protocol:
+  warmup: 0
+  runs: 1
+  max_runs: 1
+  min_time_s: 0
+compiler_options:
+  orion:
+    io_mode: save
+notes: 'ImageNet is not downloadable without registration: one seeded synthetic 224x224 image, and a single
+  inference as in the paper. Orion keeps keys and diagonals on disk (io_mode save), the paper''s mechanism
+  for large networks; the latency is reported with and without that I/O. Orion''s ResNet code uses ReLU
+  in the basic block; the paper reports this network with SiLU, so every activation is SiLU. Weights:
+  torchvision''s pretrained ImageNet weights renamed to Orion''s layer names, not fine-tuned after the
+  SiLU and average-pooling swap (the paper fine-tunes); the clear accuracy is therefore not the paper''s.
+  The pass criterion is left empty: precision is recorded, not judged.'

@@ -2,10 +2,13 @@
 
 Each benchmark implementation lives in benchmarks/<category>/<id>/model.py and
 exposes `build(weights) -> orion.nn.Module` and `to_input(sample) -> Tensor`.
+Table 2 specs (`torch_model`) build Orion's own model classes
+(fhe_dnn_bench.models.orion_native) and fit them as Orion's examples do.
 """
 
 from __future__ import annotations
 
+import os
 import resource
 import time
 from typing import Any
@@ -51,12 +54,106 @@ def _placed_bootstraps(net: Any) -> int:
     return sum(isinstance(getattr(m, "bootstrapper", None), Bootstrap) for m in net.modules())
 
 
+def _main_path_depth(net: Any) -> int:
+    """Multiplicative depth along the main path: leaf modules' depths, without shortcuts.
+
+    Matches the paper's "Depth" for sequential networks; residual shortcuts run in
+    parallel with the main path and are left out. Bootstraps are not counted.
+    """
+    from orion.nn.operations import Bootstrap
+
+    total = 0
+    for name, module in net.named_modules():
+        if list(module.children()) or isinstance(module, Bootstrap) or "shortcut" in name:
+            continue
+        depth = getattr(module, "depth", None)
+        if isinstance(depth, int):
+            total += depth
+    return total
+
+
+class _LTBackendProxy:
+    """Counts the rotations of Orion's linear transforms, which run inside Go.
+
+    Each evaluation of a transform performs one rotation per Galois key it needs
+    (double-hoisted baby-step giant-step), so the count is the size of that key set.
+    """
+
+    def __init__(self, inner: Any, lt_evaluator: Any, stats: dict[str, float]) -> None:
+        self._inner = inner
+        self._lt = lt_evaluator
+        self._stats = stats
+        self._keys: dict[int, int] = {}
+
+    def __getattr__(self, name: str) -> Any:
+        return getattr(self._inner, name)
+
+    def EvaluateLinearTransform(self, transform_id: int, ct: Any) -> Any:  # noqa: N802
+        if transform_id not in self._keys:
+            keys = self._inner.GetLinearTransformRotationKeys(transform_id)
+            self._keys[transform_id] = len([k for k in keys if int(k) != 0])
+        self._stats["rot_lt"] += self._keys[transform_id]
+        return self._inner.EvaluateLinearTransform(transform_id, ct)
+
+
+def _time_io(lt_evaluator: Any, stats: dict[str, float]) -> None:
+    """Time Orion's disk loads of keys and diagonals (io_mode save), to report them apart."""
+    for name in (
+        "load_rotation_keys",
+        "load_plaintext_diagonals",
+        "remove_rotation_keys",
+        "remove_plaintext_diagonals",
+    ):
+        original = getattr(lt_evaluator, name)
+
+        def timed(*args: Any, _fn: Any = original, **kwargs: Any) -> Any:
+            start = time.perf_counter()
+            try:
+                return _fn(*args, **kwargs)
+            finally:
+                stats["io_s"] += time.perf_counter() - start
+
+        setattr(lt_evaluator, name, timed)
+
+
 def _peak_rss_mib() -> float:
     return resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024  # KiB on Linux
 
 
-def orion_config(params: CKKSParams, backend: str) -> dict[str, Any]:
-    """Translate a shared profile into Orion's YAML configuration schema."""
+def _h5py_track_order_shim() -> None:
+    """Let h5py's Group.require_group accept track_order, as Orion's disk mode calls it.
+
+    Orion (lt_evaluator.py) calls ``require_group("diagonals", track_order=True)``, a
+    keyword that h5py's require_group does not take (no released version does), so
+    io_mode "save" fails at compile time. This wrapper, applied in the harness process
+    only, creates the group with the keyword when it does not exist yet. Orion's source
+    is unchanged.
+    """
+    import inspect
+
+    import h5py
+
+    original = h5py.Group.require_group
+    if "kwds" in inspect.signature(original).parameters or getattr(original, "_fdb", False):
+        return
+
+    def require_group(self, name, **kwds):
+        if name in self:
+            return original(self, name)
+        return self.create_group(name, **kwds)
+
+    require_group._fdb = True  # type: ignore[attr-defined]
+    h5py.Group.require_group = require_group
+
+
+def orion_config(
+    params: CKKSParams, backend: str, io_mode: str = "none", workdir: Any = None
+) -> dict[str, Any]:
+    """Translate a shared profile into Orion's YAML configuration schema.
+
+    io_mode "save" keeps rotation keys and plaintext diagonals in HDF5 files under
+    `workdir` and loads them during inference (Orion's mechanism for large networks).
+    """
     # Orion takes a fixed Hamming weight; map uniform ternary to its expected weight 2N/3.
     h = params.secret_hamming_weight or (2 * params.n) // 3
     config: dict[str, Any] = {
@@ -75,9 +172,9 @@ def orion_config(params: CKKSParams, backend: str) -> dict[str, Any]:
             "backend": backend,
             "fuse_modules": True,
             "debug": False,
-            "diags_path": "",
-            "keys_path": "",
-            "io_mode": "none",
+            "diags_path": str(workdir / "diagonals.h5") if io_mode != "none" else "",
+            "keys_path": str(workdir / "keys.h5") if io_mode != "none" else "",
+            "io_mode": io_mode,
         },
     }
     if params.bootstrapping is not None:
@@ -149,17 +246,34 @@ class Driver(DriverBase):
             }
         )
         workdir = self.artifact_dir(bench_spec, f"{params_profile.name}-{backend}")
+        native = bench_spec.torch_model is not None
+        # ORION_IO_MODE=save moves keys and diagonals to disk for any row (e.g. a rerun
+        # after an OOM); the mode used is recorded in the artifact metadata.
+        io_mode = os.environ.get("ORION_IO_MODE") or bench_spec.compiler_options.get(
+            "orion", {}
+        ).get("io_mode", "none")
+        if io_mode != "none":
+            _h5py_track_order_shim()
+            for stale in workdir.glob("*.h5"):  # Orion reuses existing entries otherwise
+                stale.unlink()
 
         counts = OpCounts(source="dynamic:orion-python-evaluator")
         rotations: set[int] = set()
         start = time.perf_counter()
         try:
-            orion.init_scheme(orion_config(params, backend))
+            orion.init_scheme(orion_config(params, backend, io_mode, workdir))
             self._instrument(scheme, counts, rotations)
-            net = impl.build(load_weights(bench_spec))
-            # Range calibration uses the benchmark's own inputs (no training data needed).
-            calib = torch.cat([impl.to_input(x) for x in generate_inputs(bench_spec)])
-            orion.fit(net, calib)
+            if native:
+                from fhe_dnn_bench.models import orion_native
+
+                net = impl.build(None)
+                # As in Orion's examples: fit on the evaluated input, or the training set.
+                orion.fit(net, orion_native.fit_data(bench_spec, generate_inputs(bench_spec)))
+            else:
+                net = impl.build(load_weights(bench_spec))
+                # Range calibration uses the benchmark's own inputs (no training data).
+                calib = torch.cat([impl.to_input(x) for x in generate_inputs(bench_spec)])
+                orion.fit(net, calib)
             input_level = orion.compile(net)
         except UnsupportedError:
             raise
@@ -176,9 +290,31 @@ class Driver(DriverBase):
                 f"{params_profile.name} has no bootstrapping"
             )
 
-        lt_keys = getattr(scheme.lt_evaluator._target, "saved_rotation_keys", set())
+        lt_target = scheme.lt_evaluator._target
+        lt_keys = getattr(lt_target, "saved_rotation_keys", set())
         rotations |= {int(k) for k in lt_keys}
         counts.total.clear()  # compile-time ops (e.g. fit) are not inference ops
+        stats = {"rot_lt": 0.0, "io_s": 0.0}
+        lt_target.backend = _LTBackendProxy(lt_target.backend, lt_target, stats)
+        if io_mode != "none":
+            _time_io(lt_target, stats)
+        metadata: dict[str, Any] = {
+            "input_level": input_level,
+            "bootstraps_placed": bootstraps,
+            "depth_main_path": _main_path_depth(net),
+            "io_mode": io_mode,
+            "bootstrapping_keys_counted": False,
+        }
+        if native:
+            from fhe_dnn_bench.models import orion_native
+
+            cached = orion_native.load_cached(bench_spec)
+            metadata.update(
+                model=bench_spec.torch_model,
+                params_m=cached["params_m"],
+                flops_m=cached["flops_m"],
+                weights=orion_native.weights_info(bench_spec),
+            )
         return Artifact(
             compiler=self.name,
             benchmark=bench_spec.id,
@@ -191,17 +327,14 @@ class Driver(DriverBase):
             compile_peak_ram_mib=_peak_rss_mib(),
             rot_keys=len(rotations - {0}),
             backend_version=f"orion@{orion.__version__}",
-            metadata={
-                "input_level": input_level,
-                "bootstraps_placed": bootstraps,
-                "bootstrapping_keys_counted": False,
-            },
+            metadata=metadata,
             handle={
                 "net": net,
                 "impl": impl,
                 "counts": counts,
                 "rotations": rotations,
                 "scheme": scheme,
+                "stats": stats,
             },
         )
 
@@ -210,9 +343,11 @@ class Driver(DriverBase):
         h = artifact.handle
         net, impl, counts = h["net"], h["impl"], h["counts"]
         input_level = artifact.metadata["input_level"]
+        stats = h["stats"]
         timer = PhaseTimer()
         outputs = []
         counts.total.clear()
+        stats["rot_lt"] = stats["io_s"] = 0.0
         try:
             for sample in inputs:
                 x = impl.to_input(sample)
@@ -229,9 +364,12 @@ class Driver(DriverBase):
 
         n = len(inputs)
         per_sample = {k: v / n for k, v in timer.phases.items()}
+        if artifact.metadata.get("io_mode", "none") != "none":
+            per_sample["io_s"] = stats["io_s"] / n  # disk loads inside eval_s
         dynamic = OpCounts(source=counts.source)
         for key, value in counts.total.items():
             dynamic.add(key, value // n)  # per-sample counts
+        dynamic.add("rot_lt", int(stats["rot_lt"]) // n)  # rotations inside linear transforms
         params = artifact.params
         assert params is not None
         return RawRun(

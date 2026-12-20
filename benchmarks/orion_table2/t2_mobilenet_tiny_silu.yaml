@@ -1,0 +1,53 @@
+id: t2_mobilenet_tiny_silu
+category: orion_table2
+description: 'Orion paper Table 2: MobileNet on Tiny ImageNet, SiLU (degree-127 Chebyshev).'
+dataset: Tiny ImageNet
+input_shape:
+- 3
+- 64
+- 64
+output_shape:
+- 200
+torch_model:
+  source: orion
+  model: MobileNet
+  args:
+    num_classes: 200
+  activation: silu
+  fit: input
+  weights:
+    source: trained
+    train:
+      epochs: 200
+      lr: 0.1
+      batch_size: 128
+schemes:
+- ckks
+bootstrapping: true
+default_profile: orion-resnet
+track: fixed-model
+inputs_generator:
+  kind: dataset
+  dataset: tiny_imagenet
+  index: 0
+  count: 1
+  seed: 42
+published:
+  source: Ebel et al., Orion, ASPLOS 2025, Table 2 (Xeon Platinum 8581C, 1 thread, Lattigo)
+  rotations: 2508
+  depth: 218
+  bootstraps: 42
+  mean_precision_bits: 8.94
+  latency_s: 892.4
+  accuracy_clear_pct: 56.31
+  accuracy_fhe_pct: 62.0
+  params_m: 3.25
+  flops_m: 47.4
+pass_criteria: {}
+sources:
+- orion:orion/models/mobilenet.py
+- orion-paper:configs/resnet.yaml
+status: ready
+notes: 'Weights: trained in cleartext with Orion''s training loop (scripts/train_table2.py, on a GPU);
+  the clear test accuracy is stored with the weights. The pass criterion is left empty: precision is recorded,
+  not judged.'

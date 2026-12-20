@@ -1,0 +1,53 @@
+id: t2_resnet20_cifar10_silu
+category: orion_table2
+description: 'Orion paper Table 2: ResNet20 on CIFAR-10, SiLU (degree-127 Chebyshev).'
+dataset: CIFAR-10
+input_shape:
+- 3
+- 32
+- 32
+output_shape:
+- 10
+torch_model:
+  source: orion
+  model: ResNet20
+  args:
+    dataset: cifar10
+  activation: silu
+  fit: input
+  weights:
+    source: trained
+    train:
+      epochs: 200
+      lr: 0.1
+      batch_size: 128
+schemes:
+- ckks
+bootstrapping: true
+default_profile: orion-resnet
+track: fixed-model
+inputs_generator:
+  kind: dataset
+  dataset: cifar10
+  index: 0
+  count: 1
+  seed: 42
+published:
+  source: Ebel et al., Orion, ASPLOS 2025, Table 2 (Xeon Platinum 8581C, 1 thread, Lattigo)
+  rotations: 836
+  depth: 154
+  bootstraps: 19
+  mean_precision_bits: 13.6
+  latency_s: 301.4
+  accuracy_clear_pct: 92.61
+  accuracy_fhe_pct: 91.7
+  params_m: 0.27
+  flops_m: 41.2
+pass_criteria: {}
+sources:
+- orion:orion/models/resnet.py
+- orion-paper:configs/resnet.yaml
+status: ready
+notes: 'Weights: trained in cleartext with Orion''s training loop (scripts/train_table2.py, on a GPU);
+  the clear test accuracy is stored with the weights. The pass criterion is left empty: precision is recorded,
+  not judged.'

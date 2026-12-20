@@ -61,7 +61,11 @@ def test_ant_ace_context_params_parsing():
     assert p["N"] == 65536 and p["log_n"] == 16 and p["first_mod_bits"] == 60
     assert p["scale_bits"] == 56 and p["h"] == 192 and p["rot_idxs"] == [-1, 0, 1, 32]
     assert p["min_log_q"] == 60 + 2 * 56
-    assert ace.ckks_options(load_profile("P-boot-A")) == "-CKKS:poly_deg=65536:q0=55:sf=40:hw=16384"
+    assert (
+        ace.ckks_options(load_profile("P-boot-A"))
+        == "-CKKS:poly_deg=65536:q0=55:sf=40:hw=16384:sbm"
+    )
+    assert ace.ckks_options(None) == "-CKKS:sbm"
 
 
 def test_fhelipe_param_flags():

@@ -1,0 +1,70 @@
+# Checks each upstream for new commits; for each one, rebuilds the image at the
+# new commit, reruns the smoke test and opens a PR bumping the pin if it passes.
+# Manual trigger ONLY. Do not add push, pull_request or schedule triggers.
+name: upstream-check
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+  packages: read
+
+env:
+  PREFIX: ghcr.io/${{ github.repository_owner }}/fhe-dnn-bench
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    strategy:
+      fail-fast: false
+      matrix:
+        # helayers is binary-only (no upstream source to track)
+        compiler: [orion, heir, ant_ace, fhelipe, concrete_ml, eva, hecate]
+    steps:
+      - run: git config --global url."https://github.com/".insteadOf "git@github.com:"
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - run: pip install -e .
+      - name: Look for a new upstream commit
+        id: head
+        run: echo "commit=$(python scripts/bump_pin.py --compiler ${{ matrix.compiler }} --check-only | tail -1)" >> "$GITHUB_OUTPUT"
+      - name: Check out the new upstream commit
+        if: steps.head.outputs.commit != ''
+        run: |
+          git submodule update --init compilers/${{ matrix.compiler }}/src
+          git -C compilers/${{ matrix.compiler }}/src fetch --depth 1 origin ${{ steps.head.outputs.commit }}
+          git -C compilers/${{ matrix.compiler }}/src checkout ${{ steps.head.outputs.commit }}
+          git -C compilers/${{ matrix.compiler }}/src submodule update --init --recursive
+          python scripts/bump_pin.py --compiler ${{ matrix.compiler }} --commit ${{ steps.head.outputs.commit }}
+      - uses: docker/login-action@v4
+        if: steps.head.outputs.commit != ''
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Build and smoke-test at the new commit
+        if: steps.head.outputs.commit != ''
+        run: |
+          docker build -f compilers/${{ matrix.compiler }}/Dockerfile \
+            --build-arg BASE_IMAGE=${{ env.PREFIX }}/base:latest \
+            -t candidate:${{ matrix.compiler }} .
+          docker run --rm --entrypoint python candidate:${{ matrix.compiler }} \
+            scripts/smoke_test.py --local --compiler ${{ matrix.compiler }}
+      - name: Open a PR bumping the pin
+        if: steps.head.outputs.commit != ''
+        uses: peter-evans/create-pull-request@v8
+        with:
+          branch: bump/${{ matrix.compiler }}
+          title: "Bump ${{ matrix.compiler }} to ${{ steps.head.outputs.commit }}"
+          commit-message: "Bump ${{ matrix.compiler }} to ${{ steps.head.outputs.commit }}"
+          body: |
+            Upstream has new commits. The image built at ${{ steps.head.outputs.commit }}
+            and passed `scripts/smoke_test.py`. Full reruns stay manual.
+          add-paths: |
+            compilers/registry.yaml
+            compilers/${{ matrix.compiler }}/src

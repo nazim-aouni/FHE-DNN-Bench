@@ -1,0 +1,53 @@
+id: t2_lenet5_mnist
+category: orion_table2
+description: 'Orion paper Table 2: LeNet on MNIST, x^2.'
+dataset: MNIST
+input_shape:
+- 1
+- 28
+- 28
+output_shape:
+- 10
+torch_model:
+  source: orion
+  model: LeNet
+  args: {}
+  activation: x2
+  fit: input
+  weights:
+    source: trained
+    train:
+      epochs: 50
+      lr: 0.01
+      batch_size: 128
+schemes:
+- ckks
+bootstrapping: false
+default_profile: orion-lenet
+track: fixed-model
+inputs_generator:
+  kind: dataset
+  dataset: mnist
+  index: 0
+  count: 1
+  seed: 42
+published:
+  source: Ebel et al., Orion, ASPLOS 2025, Table 2 (Xeon Platinum 8581C, 1 thread, Lattigo)
+  rotations: 282
+  depth: 7
+  bootstraps: 0
+  mean_precision_bits: 10.4
+  latency_s: 2.93
+  accuracy_clear_pct: 99.31
+  accuracy_fhe_pct: 99.31
+  params_m: 1.66
+  flops_m: 4.3
+pass_criteria: {}
+sources:
+- orion:orion/models/lenet.py
+- 'orion-paper:configs/(lenet: unpublished).yaml'
+status: ready
+notes: 'Parameters: the paper''s lenet config was never published (see configs/params/orion-lenet.yaml).
+  Weights: trained in cleartext with Orion''s training loop (scripts/train_table2.py, on a GPU); the clear
+  test accuracy is stored with the weights. The pass criterion is left empty: precision is recorded, not
+  judged.'

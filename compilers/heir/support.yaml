@@ -130,3 +130,55 @@ benchmarks:
     status: supported
     implementation: benchmarks/transformer/llama_block/model.py
     reason: Generated from the shared model graph by benchmarks/heir_graph.py.
+  t2_alexnet_cifar10_relu:
+    status: planned
+    reason: 'Table 2 network: to be exported from Orion''s model to the shared model graph (same weights
+      and activation polynomials).'
+  t2_alexnet_cifar10_silu:
+    status: planned
+    reason: 'Table 2 network: to be exported from Orion''s model to the shared model graph (same weights
+      and activation polynomials).'
+  t2_lenet5_mnist:
+    status: planned
+    reason: 'Table 2 network: to be exported from Orion''s model to the shared model graph (same weights
+      and activation polynomials).'
+  t2_lola_mnist:
+    status: planned
+    reason: 'Table 2 network: to be exported from Orion''s model to the shared model graph (same weights
+      and activation polynomials).'
+  t2_mlp_mnist:
+    status: planned
+    reason: 'Table 2 network: to be exported from Orion''s model to the shared model graph (same weights
+      and activation polynomials).'
+  t2_mobilenet_tiny_silu:
+    status: planned
+    reason: 'Table 2 network: to be exported from Orion''s model to the shared model graph (same weights
+      and activation polynomials).'
+  t2_resnet18_tiny_silu:
+    status: planned
+    reason: 'Table 2 network: to be exported from Orion''s model to the shared model graph (same weights
+      and activation polynomials).'
+  t2_resnet20_cifar10_relu:
+    status: planned
+    reason: 'Table 2 network: to be exported from Orion''s model to the shared model graph (same weights
+      and activation polynomials).'
+  t2_resnet20_cifar10_silu:
+    status: planned
+    reason: 'Table 2 network: to be exported from Orion''s model to the shared model graph (same weights
+      and activation polynomials).'
+  t2_resnet34_imagenet_silu:
+    status: planned
+    reason: 'Table 2 network: to be exported from Orion''s model to the shared model graph (same weights
+      and activation polynomials).'
+  t2_resnet50_imagenet_silu:
+    status: planned
+    reason: 'Table 2 network: to be exported from Orion''s model to the shared model graph (same weights
+      and activation polynomials).'
+  t2_vgg16_cifar10_relu:
+    status: planned
+    reason: 'Table 2 network: to be exported from Orion''s model to the shared model graph (same weights
+      and activation polynomials).'
+  t2_vgg16_cifar10_silu:
+    status: planned
+    reason: 'Table 2 network: to be exported from Orion''s model to the shared model graph (same weights
+      and activation polynomials).'

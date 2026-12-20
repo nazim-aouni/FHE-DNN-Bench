@@ -40,3 +40,17 @@ results/microbench/
 
 # Slurm job output (scripts/hpc)
 /logs/
+
+# ANT-ACE, Fhelipe and Orbit: the exact upstream code and its builds live in
+# compilers/<name>/src (unpacked from compilers/<name>/src-archive by
+# compilers/unpack_sources.sh; commits in compilers/COMPILERS_MANIFEST.txt). Both
+# travel with the folder (tar/scp), not through git: ~400 MB, with build outputs.
+compilers/ant_ace/src/
+compilers/fhelipe/src/
+compilers/orbit/src/
+compilers/*/src-archive/*.part*
+
+# Machine-specific Slurm output and local result backups
+*.out
+/results/backups/
+/results/raw-c2/

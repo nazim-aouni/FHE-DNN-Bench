@@ -349,15 +349,22 @@ To bring the long tasks under Jubail's 7-day limit:
   1 TB Bergamo nodes. A job killed for lack of memory is recorded as `oom`; it does not
   stop the task.
 
-### 4.7 Orion on its paper's networks
+### 4.7 Orion: Table 2 of its paper
 
-`Slurm scripts/` holds a ready-to-submit evaluation of Orion alone: the smoke benchmarks
-and the networks of the Orion paper (MLP, LoLa, LeNet, AlexNet, VGG-16, ResNet-20,
-MobileNet-v1, ResNet-18 on Tiny ImageNet), following section 5 with no time limit. Its
-README gives the resources and the expected time (about one day).
+`Slurm scripts/` holds a ready-to-submit reproduction of Table 2 of the Orion paper:
+its 13 rows (MLP, LoLa, LeNet on MNIST; AlexNet, VGG-16, ResNet-20 on CIFAR-10 with ReLU
+and with SiLU; MobileNet and ResNet-18 on Tiny ImageNet; ResNet-34/50 on ImageNet), each
+with Orion's own model and one parameter set taken from Orion's repository. It follows
+section 5 with no time limit. Its README gives the resources and the expected time
+(about one day); the exact benchmark configurations are in
+[`configs/sweeps/orion-table2.yaml`](../configs/sweeps/orion-table2.yaml).
+
+It installs Orion natively (no container) with a one-time setup script:
 
 ```bash
-bash "Slurm scripts/submit_orion_paper.sh"
+bash "Slurm scripts/setup_orion.sh"          # once, on a login node
+bash "Slurm scripts/setup_train_gpu.sh"      # once: GPU environment to train the networks
+THEN_INFERENCE=1 bash "Slurm scripts/submit_train_table2.sh"   # train on GPUs, then Table 2
 ```
 
 ### 4.8 Not yet tested on Jubail

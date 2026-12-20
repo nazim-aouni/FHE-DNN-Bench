@@ -25,6 +25,7 @@ from fhe_dnn_bench.hardware import apply_thread_env, describe
 from fhe_dnn_bench.metrics import keys as keys_m
 from fhe_dnn_bench.metrics import memory as mem_m
 from fhe_dnn_bench.metrics import normalized as norm_m
+from fhe_dnn_bench.metrics import precision as precision_m
 from fhe_dnn_bench.metrics import security as sec_m
 from fhe_dnn_bench.metrics import timing as time_m
 from fhe_dnn_bench.metrics.opcounts import OpCounts, cross_check
@@ -92,6 +93,11 @@ class Job:
 
 def load_reference(spec: BenchSpec) -> tuple[np.ndarray, np.ndarray, np.ndarray | None]:
     """Return (inputs, reference outputs, labels or None) for a spec."""
+    if spec.torch_model is not None:
+        from fhe_dnn_bench.models import orion_native
+
+        inputs, outputs = orion_native.reference(spec)
+        return inputs, outputs, None
     if spec.architecture is not None and spec.weights_generator and spec.inputs_generator:
         from fhe_dnn_bench.models import ensure_cached, model_reference
 
@@ -113,6 +119,17 @@ def load_reference(spec: BenchSpec) -> tuple[np.ndarray, np.ndarray, np.ndarray 
             labels = npz["labels"] if "labels" in npz.files else None
             return npz["inputs"], npz["outputs"], labels
     raise UnsupportedError(f"{spec.id}: reference outputs not published yet (status={spec.status})")
+
+
+def _mean_precision_bits(mean_abs_error: float) -> float | None:
+    """The Orion paper's precision: −log2 of the mean absolute error."""
+    if not np.isfinite(mean_abs_error):
+        return None
+    return (
+        precision_m.PRECISION_CAP_BITS
+        if mean_abs_error == 0
+        else min(-float(np.log2(mean_abs_error)), precision_m.PRECISION_CAP_BITS)
+    )
 
 
 def _median(values: list[float]) -> float | None:
@@ -347,6 +364,19 @@ class Harness:
         if not passed:
             error = f"precision {quality.precision_bits:.2f} < {min_bits} bits"
         extra: dict[str, Any] = {"artifact": artifact.metadata}
+        io = [r.timings["io_s"] for r in runs if "io_s" in r.timings]
+        if io:
+            # Orion's disk mode loads keys and diagonals during inference: report the
+            # latency with and without that I/O.
+            extra["io_s"] = time_m.summarize(io, min_runs=1).as_dict()
+            extra["latency_excl_io_s"] = time_m.summarize(
+                [r.timings["eval_s"] - r.timings["io_s"] for r in runs], min_runs=1
+            ).as_dict()
+        if first.dynamic_ops is not None and "rot_lt" in first.dynamic_ops.total:
+            ops_total = first.dynamic_ops.total
+            # Inside linear transforms (the paper's "# Rots") and explicit ones (e.g. sums).
+            extra["rotations_lt"] = int(ops_total.get("rot_lt", 0))
+            extra["rotations"] = int(ops_total.get("rot", 0) + ops_total.get("rot_lt", 0))
         if normalized is not None and not normalized.complete:
             # A sum that leaves out ops is a lower bound, not a cost: keep it aside.
             extra["normalized_cost_lower_bound_s"] = normalized.seconds
@@ -391,6 +421,7 @@ class Harness:
             normalized_missing_ops=list(normalized.missing_ops) if normalized else None,
             precision_bits=quality.precision_bits,
             rel_precision_bits=quality.rel_precision_bits,
+            mean_precision_bits=_mean_precision_bits(quality.mean_abs_error),
             max_abs_error=quality.max_abs_error,
             mean_abs_error=quality.mean_abs_error,
             argmax_agreement=quality.argmax_agreement,

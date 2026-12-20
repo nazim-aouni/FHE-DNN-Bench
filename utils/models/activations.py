@@ -13,6 +13,10 @@ Definitions:
   Cheon et al. (ASIACRYPT 2020). B is the calibrated input bound.
 * silu, sigmoid, gelu, tanh, poly: c_0 + c_1 u + ... + c_d u^d with u = x / B, where the
   coefficients interpolate the function on [-B, B] at Chebyshev points (poly: given).
+* cheb (Orion's Chebyshev activations, e.g. SiLU of degree 127): sum c_k T_k(s x + t),
+  the affine map taking Orion's fitted input range to [-1, 1].
+* orion_relu (Orion's ReLU): x * S(x / P), S the composite minimax sign polynomial
+  (degrees 15, 15, 27, Chebyshev basis, output in {0, 1}) and P Orion's integer postscale.
 * softmax (rowwise): e = (1 + (x - c) / 2^r)^(2^r) approximates exp(x - c), where c bounds
   the scores from above and 2^r >= 16 (c - min score), so the base stays in [15/16, 1] even
   for masked scores; the row sum is inverted with Newton steps y <- y (2 - s y) from a
@@ -134,12 +138,79 @@ def poly_eval(u: Any, coeffs: np.ndarray | list[float], ops: Ops) -> Any:
     return ops.add_const(acc, coeffs[0]) if coeffs[0] != 0.0 else acc
 
 
+def cheb_eval(u: Any, coeffs: np.ndarray | list[float], ops: Ops) -> Any:
+    """sum c_k T_k(u) for u in [-1, 1], with T_k built by the doubling recurrences.
+
+    T_2k = 2 T_k^2 - 1 and T_2k+1 = 2 T_k+1 T_k - u (multiplicative depth ceil(log2 d));
+    the factor 2 is an addition (t + t), which costs no level in CKKS.
+    """
+    coeffs = [float(c) for c in coeffs]
+    degree = max((i for i, c in enumerate(coeffs) if c != 0.0), default=0)
+    t: dict[int, Any] = {1: u}
+
+    def cheb_t(k: int) -> Any:
+        if k not in t:
+            if k % 2 == 0:
+                h = cheb_t(k // 2)
+                t[k] = ops.add_const(ops.mul(h, ops.add(h, h)), -1.0)
+            else:
+                a, b = cheb_t((k + 1) // 2), cheb_t((k - 1) // 2)
+                t[k] = ops.add(ops.mul(a, ops.add(b, b)), ops.mul_const(u, -1.0))
+        return t[k]
+
+    acc = None
+    for k in range(1, degree + 1):
+        if coeffs[k] == 0.0:
+            continue
+        term = ops.mul_const(cheb_t(k), coeffs[k])
+        acc = term if acc is None else ops.add(acc, term)
+    if acc is None:
+        raise ValueError("constant polynomial")
+    return ops.add_const(acc, coeffs[0]) if coeffs[0] != 0.0 else acc
+
+
+def pack_cheb(scale: float, shift: float, coeffs) -> np.ndarray:
+    """Coefficients parameter of a "cheb" activation: f(x) = sum c_k T_k(scale x + shift)."""
+    return np.asarray([scale, shift, *coeffs], dtype=np.float64)
+
+
+def pack_orion_relu(inv_postscale: float, sign_polys) -> np.ndarray:
+    """Coefficients parameter of an "orion_relu": x * S(x / postscale), S = p_n o ... o p_1."""
+    degrees = [len(c) - 1 for c in sign_polys]
+    flat = [c for poly in sign_polys for c in poly]
+    return np.asarray([inv_postscale, len(degrees), *degrees, *flat], dtype=np.float64)
+
+
+def unpack_orion_relu(packed) -> tuple[float, list[np.ndarray]]:
+    packed = np.asarray(packed, dtype=np.float64)
+    n = int(packed[1])
+    degrees = [int(d) for d in packed[2 : 2 + n]]
+    polys, pos = [], 2 + n
+    for d in degrees:
+        polys.append(packed[pos : pos + d + 1])
+        pos += d + 1
+    return float(packed[0]), polys
+
+
 def activation(
     kind: str, x: Any, ops: Ops, *, bound: float = 1.0, coeffs=None, iterations: int = 0
 ):
     """Evaluate one fixed-model activation."""
     if kind == "square":
         return ops.mul(x, x)
+    if kind == "cheb":
+        c = np.asarray(coeffs, dtype=np.float64)
+        scale, shift = float(c[0]), float(c[1])
+        u = x if scale == 1.0 else ops.mul_const(x, scale)
+        if shift != 0.0:
+            u = ops.add_const(u, shift)
+        return cheb_eval(u, c[2:], ops)
+    if kind == "orion_relu":
+        inv_post, polys = unpack_orion_relu(coeffs)
+        s = x if inv_post == 1.0 else ops.mul_const(x, inv_post)
+        for poly in polys:
+            s = cheb_eval(s, poly, ops)
+        return ops.mul(x, s)
     if kind == "relu":
         s = ops.mul_const(x, 1.0 / bound)
         for _ in range(iterations or DEFAULT_RELU_ITERATIONS):

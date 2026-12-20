@@ -16,7 +16,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from fhe_dnn_bench.status import RunStatus
 
-SCHEMA_VERSION = 2  # 2: rel_precision_bits; normalized cost only when complete
+SCHEMA_VERSION = 3  # 2: rel_precision_bits, complete normalized cost; 3: mean_precision_bits
 
 
 class Hardware(BaseModel):
@@ -142,6 +142,8 @@ class RunRecord(BaseModel):
 
     precision_bits: float | None = None
     rel_precision_bits: float | None = None
+    #: −log2(mean absolute error): the precision the Orion paper reports.
+    mean_precision_bits: float | None = None
     max_abs_error: float | None = None
     mean_abs_error: float | None = None
     argmax_agreement: float | None = None

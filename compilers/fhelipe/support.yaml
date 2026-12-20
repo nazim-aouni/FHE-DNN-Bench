@@ -123,3 +123,74 @@ benchmarks:
   vit_tiny_mnist:
     status: unsupported
     reason: The patch-to-token step needs a reshape of an encrypted tensor, which tensorfhe does not provide.
+  t2_alexnet_cifar10_relu:
+    status: supported
+    implementation: benchmarks/orion_table2/t2_alexnet_cifar10_relu/app.py
+    reason: Orion's network with the spec's weights and Orion's activation polynomials (models/orion_graph.py);
+      Fhelipe app by benchmarks/fhelipe_graph.py (power-of-two padding, masked partial sums).
+  t2_alexnet_cifar10_silu:
+    status: supported
+    implementation: benchmarks/orion_table2/t2_alexnet_cifar10_silu/app.py
+    reason: Orion's network with the spec's weights and Orion's activation polynomials (models/orion_graph.py);
+      Fhelipe app by benchmarks/fhelipe_graph.py (power-of-two padding, masked partial sums).
+  t2_lenet5_mnist:
+    status: supported
+    implementation: benchmarks/orion_table2/t2_lenet5_mnist/app.py
+    reason: Orion's network with the spec's weights and Orion's activation polynomials (models/orion_graph.py);
+      Fhelipe app by benchmarks/fhelipe_graph.py (power-of-two padding, masked partial sums). Checked
+      against the exact network with tensorfhe's TorchInput.
+  t2_lola_mnist:
+    status: supported
+    implementation: benchmarks/orion_table2/t2_lola_mnist/app.py
+    reason: Orion's network with the spec's weights and Orion's activation polynomials (models/orion_graph.py);
+      Fhelipe app by benchmarks/fhelipe_graph.py (power-of-two padding, masked partial sums).
+  t2_mlp_mnist:
+    status: supported
+    implementation: benchmarks/orion_table2/t2_mlp_mnist/app.py
+    reason: Orion's network with the spec's weights and Orion's activation polynomials (models/orion_graph.py);
+      Fhelipe app by benchmarks/fhelipe_graph.py (power-of-two padding, masked partial sums). Checked
+      against the exact network with tensorfhe's TorchInput.
+  t2_mobilenet_tiny_silu:
+    status: supported
+    implementation: benchmarks/orion_table2/t2_mobilenet_tiny_silu/app.py
+    reason: Orion's network with the spec's weights and Orion's activation polynomials (models/orion_graph.py);
+      Fhelipe app by benchmarks/fhelipe_graph.py (power-of-two padding, masked partial sums).
+  t2_resnet18_tiny_silu:
+    status: supported
+    implementation: benchmarks/orion_table2/t2_resnet18_tiny_silu/app.py
+    reason: Orion's network with the spec's weights and Orion's activation polynomials (models/orion_graph.py);
+      Fhelipe app by benchmarks/fhelipe_graph.py (power-of-two padding, masked partial sums).
+  t2_resnet20_cifar10_relu:
+    status: supported
+    implementation: benchmarks/orion_table2/t2_resnet20_cifar10_relu/app.py
+    reason: Orion's network with the spec's weights and Orion's activation polynomials (models/orion_graph.py);
+      Fhelipe app by benchmarks/fhelipe_graph.py (power-of-two padding, masked partial sums). Checked
+      against the exact network with tensorfhe's TorchInput.
+  t2_resnet20_cifar10_silu:
+    status: supported
+    implementation: benchmarks/orion_table2/t2_resnet20_cifar10_silu/app.py
+    reason: Orion's network with the spec's weights and Orion's activation polynomials (models/orion_graph.py);
+      Fhelipe app by benchmarks/fhelipe_graph.py (power-of-two padding, masked partial sums). Checked
+      against the exact network with tensorfhe's TorchInput.
+  t2_resnet34_imagenet_silu:
+    status: partial
+    implementation: benchmarks/orion_table2/t2_resnet34_imagenet_silu/app.py
+    reason: Orion's network with the spec's weights and Orion's activation polynomials (models/orion_graph.py);
+      Fhelipe app by benchmarks/fhelipe_graph.py (power-of-two padding, masked partial sums). ImageNet
+      sizes pad to 256x256 per channel; expect very large memory.
+  t2_resnet50_imagenet_silu:
+    status: partial
+    implementation: benchmarks/orion_table2/t2_resnet50_imagenet_silu/app.py
+    reason: Orion's network with the spec's weights and Orion's activation polynomials (models/orion_graph.py);
+      Fhelipe app by benchmarks/fhelipe_graph.py (power-of-two padding, masked partial sums). ImageNet
+      sizes pad to 256x256 per channel; expect very large memory.
+  t2_vgg16_cifar10_relu:
+    status: supported
+    implementation: benchmarks/orion_table2/t2_vgg16_cifar10_relu/app.py
+    reason: Orion's network with the spec's weights and Orion's activation polynomials (models/orion_graph.py);
+      Fhelipe app by benchmarks/fhelipe_graph.py (power-of-two padding, masked partial sums).
+  t2_vgg16_cifar10_silu:
+    status: supported
+    implementation: benchmarks/orion_table2/t2_vgg16_cifar10_silu/app.py
+    reason: Orion's network with the spec's weights and Orion's activation polynomials (models/orion_graph.py);
+      Fhelipe app by benchmarks/fhelipe_graph.py (power-of-two padding, masked partial sums).

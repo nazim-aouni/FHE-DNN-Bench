@@ -52,6 +52,10 @@ _INIT_RANGES = {
 
 def build_graph(spec: BenchSpec) -> Graph:
     """The spec's architecture at its (variant-merged) base point."""
+    if spec.torch_model is not None:  # Orion Table 2 networks, converted (orion_graph.py)
+        from fhe_dnn_bench.models import orion_graph
+
+        return orion_graph.load(spec)[0]
     if spec.architecture is None:
         if spec.layers and all(layer.op in ("dense", "square", "dot") for layer in spec.layers):
             layers = [layer.model_dump() for layer in spec.layers]

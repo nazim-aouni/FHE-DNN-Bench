@@ -50,7 +50,9 @@ OPS: dict[str, tuple[str, ...]] = {
 }
 
 #: Activation kinds evaluated as a polynomial in u = x / bound (see activations.py).
-POLY_ACTS = frozenset({"poly", "silu", "sigmoid", "gelu", "tanh"})
+#: "cheb" and "orion_relu" carry Orion's own approximations (Chebyshev basis, packed in
+#: the coeffs parameter; see activations.py and orion_graph.py).
+POLY_ACTS = frozenset({"poly", "silu", "sigmoid", "gelu", "tanh", "cheb", "orion_relu"})
 ACT_KINDS = POLY_ACTS | {"square", "relu"}
 
 

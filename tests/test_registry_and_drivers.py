@@ -23,9 +23,23 @@ def test_registry_entries_are_consistent():
         assert (REPO_ROOT / "compilers" / entry.name / "Dockerfile").is_file()
 
 
+# Compilers whose exact upstream code ships with the repository (compilers/<name>/src,
+# unpacked from compilers/<name>/src-archive) instead of a git submodule.
+VENDORED = {"ant_ace": "ace-compiler", "fhelipe": "fhelipe", "orbit": "Orbit"}
+
+
 def test_gitmodules_match_registry():
     text = (REPO_ROOT / ".gitmodules").read_text()
+    manifest = (REPO_ROOT / "compilers" / "COMPILERS_MANIFEST.txt").read_text()
     for entry in load_registry().compilers:
+        if entry.name in VENDORED:
+            assert f"path = compilers/{entry.name}/src" not in text
+            assert entry.repo_url in manifest
+            archive = REPO_ROOT / "compilers" / entry.name / "src-archive"
+            assert (archive / "SHA256SUMS").read_text().split()[
+                1
+            ] == f"{VENDORED[entry.name]}.tar.xz"
+            continue
         assert f"path = compilers/{entry.name}/src" in text
         assert f"url = {entry.repo_url}.git" in text
 
@@ -49,6 +63,8 @@ def test_support_matrix_points_to_real_implementations(name):
         if entry.status in (Support.SUPPORTED, Support.PARTIAL):
             impl = REPO_ROOT / "compilers" / name / entry.implementation
             assert impl.is_file(), impl
+    if name == "orbit":
+        return  # Orbit's front end needs a convolution first: no smoke benchmark (Table 2 only)
     for smoke in ("tiny_mlp", "dot_product"):
         assert support.runnable(smoke)
 

@@ -75,6 +75,31 @@ compilers:
       the compiler sizes N from the message length only. The repo
       also ships the FHE-MP-CNN expert baseline under FHE-MP-CNN/.
 
+  - name: orbit
+    display_name: Orbit
+    type: nn-compiler
+    repo_url: https://github.com/cmu-cryptosystems/Orbit
+    commit: ec4c2a3ef98ef2f6811772c3834f3f27e1b2c6ad
+    commit_date: "2026-08-04"
+    paper: "Zhou et al., Orbit: Optimizing Rescale and Bootstrap Placement with Integer Linear Programming Techniques for Secure Inference (USENIX Security'26)"
+    schemes: [ckks]
+    backends: [lattigo]
+    frontend: DaCapo (Hecate) Python front end with MPCB packing; Gurobi ILP optimizer
+    supports_fixed_params: partial
+    supports_auto_params: false
+    gpu: false
+    license: see repository
+    status: active
+    status_reason: >-
+      Added 2026-12-18 for the Orion Table 2 networks. Front end checked in the sandbox
+      (trace and unencrypted emulation of ResNet-20 and AlexNet); the optimizer needs an
+      unrestricted Gurobi licence for Orion's degree-127 activations; the Lattigo runtime
+      (Go >= 1.25) was not built in the sandbox.
+    notes: >-
+      Pinned dependencies: Lattigo 5dbffbdea05394de2ca3a432ed5318aa832e3f40, DaCapo
+      4616402710f39df3e5f5bd7930a6c036025aaac3 (with Orbit's patch), SEAL 4.0.0,
+      LLVM/MLIR 18.1.2. Orbit's runtime fixes the modulus chain; only N is chosen.
+
   - name: fhelipe
     display_name: Fhelipe
     type: nn-compiler
@@ -221,10 +246,6 @@ deferred:
     head_commit: 73a2b3d88f3394ce42759c6e8967a5cf39383b72
     status: verified-url
     reason: Small programs only (T0); planned for the kernels category.
-  - name: orbit
-    type: nn-compiler
-    status: unverified
-    reason: Zenodo artifact zenodo.org/records/20278435 not inspected in this iteration.
   - name: halo
     type: nn-compiler
     status: unverified

@@ -117,6 +117,10 @@ def input_shape(spec: BenchSpec) -> tuple[int, ...]:
 
 
 def generate_inputs(spec: BenchSpec) -> np.ndarray:
+    if spec.torch_model is not None:
+        from fhe_dnn_bench.models import orion_native
+
+        return orion_native.load_cached(spec)["inputs"]
     if spec.architecture is not None:
         from fhe_dnn_bench.models import model_inputs
 
@@ -146,6 +150,12 @@ def load_weights(spec: BenchSpec, cache: Path = DATA_DIR / "weights") -> dict[st
     Specs with an `architecture` get the model-graph parameters (seeded weights plus
     calibrated BatchNorm statistics, activation bounds and coefficients).
     """
+    if spec.torch_model is not None:
+        # Orion Table 2 networks: the spec's own weights (trained, or torchvision's) with
+        # Orion's activation polynomials, as converted by models/orion_graph.py.
+        from fhe_dnn_bench.models import orion_graph
+
+        return orion_graph.load(spec)[1]
     if spec.architecture is not None and spec.weights_generator is not None:
         from fhe_dnn_bench.models import model_params
 

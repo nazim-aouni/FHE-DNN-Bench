@@ -1,0 +1,16 @@
+name: orion-lenet
+description: LeNet-5 parameters for Table 2 of the Orion paper (depth 7, no bootstrapping).
+use: orion_table2 (LeNet-5)
+source: >-
+  Chosen for this framework: the paper links configs/lenet.yaml, which was never
+  published. Same precision settings and conjugate-invariant ring as Orion's MNIST
+  configs, with 7 levels for LeNet's depth 7 and no bootstrapping (Table 2: 0 boots).
+  7 levels need logQP = 269 > 218, so N = 2^14 (HE Standard 128-bit bound: 438).
+params:
+  log_n: 14
+  log_q: [29, 26, 26, 26, 26, 26, 26, 26]
+  log_p: [29, 29]
+  log_scale: 26
+  secret_hamming_weight: 16384
+  ring_type: ConjugateInvariant
+  bootstrapping: null

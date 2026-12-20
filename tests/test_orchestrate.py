@@ -108,8 +108,32 @@ def test_sigkill_without_record_is_oom(tmp_path, monkeypatch):
 
 
 def test_sweep_entries_with_a_chosen_variant_and_no_time_limit():
-    sweep = load_sweep(REPO_ROOT / "configs" / "sweeps" / "orion-paper.yaml")
+    sweep = {
+        "compilers": ["orion"],
+        "benchmarks": [{"id": "resnet18_cifar10", "variant": {"resolution": 64}}],
+        "params": ["fixed:P-boot-A"],
+        "backends": ["lattigo"],
+        "threads": [1],
+        "tracks": ["fixed-model"],
+        "max_runs": 30,
+        "timeout_s": None,
+    }
     jobs = list(expand_sweep(sweep))
     assert jobs[0].bench == "resnet18_cifar10" and jobs[0].variant == {"resolution": 64}
     assert all(j.timeout_s is None and j.max_runs == 30 for j in jobs)
-    assert {j.threads for j in jobs} == {1}
+
+
+def test_table2_sweep_uses_each_specs_profile_and_protocol():
+    sweep = load_sweep(REPO_ROOT / "configs" / "sweeps" / "orion-table2.yaml")
+    jobs = {j.bench: j for j in expand_sweep(sweep)}
+    assert len(jobs) == 13
+    assert jobs["t2_mlp_mnist"].params == "fixed:orion-mnist"
+    assert jobs["t2_lenet5_mnist"].params == "fixed:orion-lenet"
+    assert jobs["t2_vgg16_cifar10_relu"].params == "fixed:orion-resnet"
+    # ImageNet rows: one inference, no warm-up (spec protocol); the others: the sweep's.
+    big = jobs["t2_resnet50_imagenet_silu"]
+    assert (big.runs, big.max_runs, big.warmup) == (1, 1, 0)
+    small = jobs["t2_resnet20_cifar10_silu"]
+    assert (small.runs, small.max_runs, small.warmup, small.min_time_s) == (5, 30, 1, 60.0)
+    assert all(precheck(j) is None for j in jobs.values())
+    assert set(sweep["slurm_mem"]) - {"default"} <= set(jobs)

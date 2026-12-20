@@ -1,0 +1,18 @@
+name: orion-resnet
+description: Orion's bootstrapping parameters for every CIFAR-10 / Tiny ImageNet / ImageNet row of Table 2.
+use: orion_table2 (AlexNet, VGG-16, ResNet-20, MobileNet, ResNet-18/34/50)
+source: >-
+  Orion configs/resnet.yaml as linked from Table 2 of the paper (repository state of
+  March 2025, commit 90f9340), including its sparse secret H = 192. Orion's own
+  examples also run AlexNet and MobileNet with it (the paper's alexnet/vgg/mobilenet
+  configs were never published). Later versions of the repository use a dense secret.
+params:
+  log_n: 16
+  log_q: [55, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40]
+  log_p: [61, 61, 61]
+  log_scale: 40
+  secret_hamming_weight: 192
+  ring_type: standard
+  bootstrapping:
+    log_p: [61, 61, 61, 61, 61, 61, 61, 61]
+    library_default: true

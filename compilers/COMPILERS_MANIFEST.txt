@@ -1,0 +1,12 @@
+Compiler sources fetched 2026-12-18T01:01Z from their public repositories (HEAD of the default branch).
+.git folders removed; exact commits below.
+
+Orbit        https://github.com/cmu-cryptosystems/Orbit        ec4c2a3ef98ef2f6811772c3834f3f27e1b2c6ad  (2026-08-04)
+  backend/lattigo   https://github.com/tuneinsight/lattigo     5dbffbdea05394de2ca3a432ed5318aa832e3f40  (Orbit's pinned LATTIGO_COMMIT; patch not applied yet)
+  frontend/dacapo   https://github.com/corelab-src/dacapo      4616402710f39df3e5f5bd7930a6c036025aaac3  (Orbit's pinned DACAPO_COMMIT; patch not applied yet)
+  .deps/SEAL        https://github.com/microsoft/SEAL          tag 4.0.0
+  NOT included: LLVM/MLIR llvmorg-18.1.2 (needed only by the DaCapo frontend; ~2 GB source)
+ANT-ACE      https://github.com/ant-research/ace-compiler      929e9b621f11bebbaa9ec1e215f4a52e3d07109b  (2026-06-28)
+Fhelipe      https://github.com/fhelipe-compiler/fhelipe       891b3086bf6a144deebac79290801253b9cc510c  (2026-08-04)
+  backend/aws-cppwrapper-lattigo          3d878111f8b8eedd15c125e3c5c97dfc6abfe036
+  backend/aws-cppwrapper-lattigo/lattigo  e434446905963f87df1f64b2a937001a3038f613

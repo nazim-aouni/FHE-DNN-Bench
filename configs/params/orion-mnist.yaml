@@ -1,0 +1,16 @@
+name: orion-mnist
+description: Orion's MNIST parameters (MLP, LoLA) from Table 2 of the Orion paper.
+use: orion_table2 (MLP, LoLA)
+source: >-
+  Orion configs/mlp.yaml and configs/lola.yaml as linked from Table 2 of the paper
+  (repository state of March 2025, commits 577bea7 and 56c7afb). Conjugate-invariant
+  ring (N slots), no bootstrapping. logQP = 217 <= 218, the HE Standard 128-bit bound
+  for N = 2^13.
+params:
+  log_n: 13
+  log_q: [29, 26, 26, 26, 26, 26]
+  log_p: [29, 29]
+  log_scale: 26
+  secret_hamming_weight: 8192
+  ring_type: ConjugateInvariant
+  bootstrapping: null

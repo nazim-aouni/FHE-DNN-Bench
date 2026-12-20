@@ -54,6 +54,12 @@ class OnnxPolicy:
     padded_pool_as_conv: bool = True
     #: Activation constants as broadcast scalars (smaller files) instead of full tensors.
     scalar_constants: bool = False
+    #: Every Conv gets a bias input (zeros when the layer has none). ANT-ACE's importer
+    #: assumes Conv has three inputs (container.cxx:546 assertion otherwise).
+    conv_bias: bool = False
+    #: Average pools with kernel 1, stride 1 and no padding (an identity, e.g. the last
+    #: layer of Orion's VGG-16) are left out. ANT-ACE only takes kernel = stride = 2 or 4.
+    drop_identity_pools: bool = False
     opset: int = 13
 
 
@@ -61,6 +67,7 @@ class _Builder:
     def __init__(self) -> None:
         self.nodes: list = []
         self.inits: dict[str, np.ndarray] = {}
+        self._filled: dict[tuple, str] = {}
         self._n = 0
 
     def fresh(self, base: str) -> str:
@@ -68,8 +75,17 @@ class _Builder:
         return f"{base.replace('.', '_')}_{self._n}"
 
     def const(self, base: str, value: np.ndarray) -> str:
+        arr = np.asarray(value, dtype=np.float32)
+        # Constant-filled tensors (activation coefficients) are shared, not repeated.
+        key = None
+        if arr.size and np.all(arr == arr.flat[0]):
+            key = (arr.shape, float(arr.flat[0]))
+            if key in self._filled:
+                return self._filled[key]
         name = self.fresh(base)
-        self.inits[name] = np.asarray(value, dtype=np.float32)
+        self.inits[name] = arr
+        if key is not None:
+            self._filled[key] = name
         return name
 
     def node(self, op: str, inputs: list[str], base: str, **attrs) -> str:
@@ -152,6 +168,8 @@ def export(graph: Graph, params: dict[str, np.ndarray], policy: OnnxPolicy, path
     b = _Builder()
     b.operators = policy.operators
     b.scalar_constants = policy.scalar_constants
+    b.conv_bias = policy.conv_bias
+    b.drop_identity_pools = policy.drop_identity_pools
     b.select_floats = 0
     in_shape = io_shape(g.input_shape)
     values: dict[str, str] = {g.input_name: "input"}
@@ -206,6 +224,9 @@ def _emit(
         inputs = [x, b.const(f"{n}.weight", p[f"{n}.weight"])]
         if a["bias"]:
             inputs.append(b.const(f"{n}.bias", p[f"{n}.bias"]))
+        elif getattr(b, "conv_bias", False):
+            out_ch = p[f"{n}.weight"].shape[0]
+            inputs.append(b.const(f"{n}.bias", np.zeros(out_ch, dtype=np.float32)))
         k, pad = a["kernel"], a["padding"]
         return b.node(
             "Conv",
@@ -248,8 +269,10 @@ def _emit(
             kind, x, ops, bound=float(p[f"{n}.bound"]), coeffs=coeffs, iterations=a["iterations"]
         )
     if op == "avgpool":
-        require("AveragePool")
         k, pad = a["kernel"], a["padding"]
+        if getattr(b, "drop_identity_pools", False) and k == 1 and a["stride"] == 1 and not pad:
+            return x  # identity
+        require("AveragePool")
         return b.node(
             "AveragePool",
             [x],

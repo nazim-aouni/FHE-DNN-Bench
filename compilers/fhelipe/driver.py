@@ -24,7 +24,11 @@ from fhe_dnn_bench.spec import BenchSpec, find_spec
 from fhe_dnn_bench.status import CompileError, ExecutionError, UnsupportedError
 from fhe_dnn_bench.weights import generate_inputs
 
-FHELIPE_ROOT = Path(os.environ.get("FHELIPE_ROOT", "/opt/fhelipe"))
+# The code lives in compilers/fhelipe/src (unpacked by compilers/unpack_sources.sh);
+# /opt/fhelipe is its place in the Docker image.
+_SRC = Path(__file__).resolve().parent / "src"
+_DEFAULT_ROOT = _SRC if (_SRC / "backend").is_dir() else Path("/opt/fhelipe")
+FHELIPE_ROOT = Path(os.environ.get("FHELIPE_ROOT", _DEFAULT_ROOT))
 BIN_DIR = FHELIPE_ROOT / "backend" / "release"
 
 # Compiler defaults from backend/src/include/constants.h at the pinned commit.

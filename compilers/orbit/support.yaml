@@ -1,0 +1,76 @@
+compiler: orbit
+default:
+  status: unsupported
+  reason: Only the Orion Table 2 networks are implemented for Orbit.
+benchmarks:
+  t2_alexnet_cifar10_relu:
+    status: supported
+    implementation: frontend/trace_orbit.py
+    reason: 'DaCapo/MPCB program generated from the shared graph with Orion''s activations; ResNet-20
+      (32768 slots) and AlexNet (65536 slots: multi-ciphertext pooling is exact only there) checked by
+      unencrypted emulation against the exact network.'
+  t2_alexnet_cifar10_silu:
+    status: supported
+    implementation: frontend/trace_orbit.py
+    reason: 'DaCapo/MPCB program generated from the shared graph with Orion''s activations; ResNet-20
+      (32768 slots) and AlexNet (65536 slots: multi-ciphertext pooling is exact only there) checked by
+      unencrypted emulation against the exact network.'
+  t2_lenet5_mnist:
+    status: unsupported
+    implementation: frontend/trace_orbit.py
+    reason: "Not run. MPCB packing (Orbit's DaCapo front end) needs power-of-two feature maps, 'same'-padded convolutions and a convolution first; MNIST is 28x28, and its 5x5 convolutions have no padding (28 -> 24)."
+  t2_lola_mnist:
+    status: unsupported
+    implementation: frontend/trace_orbit.py
+    reason: "Not run. MPCB packing (Orbit's DaCapo front end) needs power-of-two feature maps, 'same'-padded convolutions and a convolution first; MNIST is 28x28, and its first layer is a 5x5 stride-2 convolution without padding."
+  t2_mlp_mnist:
+    status: unsupported
+    implementation: frontend/trace_orbit.py
+    reason: "Not run. MPCB packing (Orbit's DaCapo front end) needs power-of-two feature maps, 'same'-padded convolutions and a convolution first; MNIST is 28x28, and it starts with a dense layer."
+  t2_mobilenet_tiny_silu:
+    status: unsupported
+    implementation: frontend/trace_orbit.py
+    reason: "Not run. After its first layer the network holds 64x64x32 = 131072 values, more than the
+      largest ciphertext the driver uses (65536 slots), so its layers span several ciphertexts; MPCB's
+      depthwise convolution does not handle that case (the unencrypted MPCB emulation gives NaN at 32768
+      slots)."
+  t2_resnet18_tiny_silu:
+    status: partial
+    implementation: frontend/trace_orbit.py
+    reason: Tiny ImageNet feature maps span several ciphertexts; MPCB's depthwise convolution and pooling
+      are only partly multi-ciphertext, so the driver keeps a slot count only if the unencrypted emulation
+      reproduces the network exactly (otherwise the run is recorded as unsupported).
+  t2_resnet20_cifar10_relu:
+    status: supported
+    implementation: frontend/trace_orbit.py
+    reason: 'DaCapo/MPCB program generated from the shared graph with Orion''s activations; ResNet-20
+      (32768 slots) and AlexNet (65536 slots: multi-ciphertext pooling is exact only there) checked by
+      unencrypted emulation against the exact network.'
+  t2_resnet20_cifar10_silu:
+    status: supported
+    implementation: frontend/trace_orbit.py
+    reason: 'DaCapo/MPCB program generated from the shared graph with Orion''s activations; ResNet-20
+      (32768 slots) and AlexNet (65536 slots: multi-ciphertext pooling is exact only there) checked by
+      unencrypted emulation against the exact network.'
+  t2_resnet34_imagenet_silu:
+    status: unsupported
+    implementation: frontend/trace_orbit.py
+    reason: Not run. 224x224 and 112x112 feature maps are not powers of two, which MPCB's packing requires; the
+      ImageNet inputs also span several ciphertexts, which Orbit's runtime cannot take as input.
+  t2_resnet50_imagenet_silu:
+    status: unsupported
+    implementation: frontend/trace_orbit.py
+    reason: Not run. 224x224 and 112x112 feature maps are not powers of two, which MPCB's packing requires; the
+      ImageNet inputs also span several ciphertexts, which Orbit's runtime cannot take as input.
+  t2_vgg16_cifar10_relu:
+    status: supported
+    implementation: frontend/trace_orbit.py
+    reason: 'DaCapo/MPCB program generated from the shared graph with Orion''s activations; ResNet-20
+      (32768 slots) and AlexNet (65536 slots: multi-ciphertext pooling is exact only there) checked by
+      unencrypted emulation against the exact network.'
+  t2_vgg16_cifar10_silu:
+    status: supported
+    implementation: frontend/trace_orbit.py
+    reason: 'DaCapo/MPCB program generated from the shared graph with Orion''s activations; ResNet-20
+      (32768 slots) and AlexNet (65536 slots: multi-ciphertext pooling is exact only there) checked by
+      unencrypted emulation against the exact network.'

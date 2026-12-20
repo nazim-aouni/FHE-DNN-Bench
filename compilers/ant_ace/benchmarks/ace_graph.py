@@ -9,6 +9,8 @@ and fixed-model activations are Mul/Add chains with constant tensors.
 
 from __future__ import annotations
 
+import math
+from dataclasses import replace
 from pathlib import Path
 
 import numpy as np
@@ -25,7 +27,23 @@ POLICY = OnnxPolicy(
     fold_batchnorm=True,
     expand_groups=True,
     padded_pool_as_conv=True,
+    conv_bias=True,
+    drop_identity_pools=True,
 )
+
+
+#: Above this, activation constants are written as broadcast scalars (see bind).
+MAX_FULL_CONSTANT_BYTES = 1 << 30
+
+
+def _filled_constant_bytes(graph) -> int:
+    """Rough size of full-tensor activation constants (distinct values per activation)."""
+    total = 0
+    for n in graph.nodes:
+        if n.op == "act" and n.attrs["kind"] != "square":
+            consts = 2 * (n.attrs.get("degree", 0) + 1) + 8
+            total += 4 * math.prod(n.shape) * consts
+    return total
 
 
 def tensor_nchw(shape: tuple[int, ...]) -> tuple[int, int, int, int]:
@@ -41,7 +59,14 @@ def bind(spec: BenchSpec):
     if unsupported:
         raise UnsupportedError(f"ant_ace: no ONNX operators for {sorted(unsupported)}")
 
+    policy = POLICY
+    if _filled_constant_bytes(graph) > MAX_FULL_CONSTANT_BYTES:
+        # Full-tensor coefficients would exceed ONNX's 2 GB protobuf limit (Orion's degree
+        # 127 SiLU on large feature maps): use broadcast scalars, which ANT-ACE's importer
+        # resolves (onnx2air Resovlve_broadcast_size).
+        policy = replace(POLICY, scalar_constants=True)
+
     def export_model(weights: dict[str, np.ndarray], path: Path) -> Path:
-        return export(graph, weights, POLICY, path)
+        return export(graph, weights, policy, path)
 
     return export_model, io_shape(graph.input_shape), io_shape(graph.output_shape), tensor_nchw(graph.input_shape)
